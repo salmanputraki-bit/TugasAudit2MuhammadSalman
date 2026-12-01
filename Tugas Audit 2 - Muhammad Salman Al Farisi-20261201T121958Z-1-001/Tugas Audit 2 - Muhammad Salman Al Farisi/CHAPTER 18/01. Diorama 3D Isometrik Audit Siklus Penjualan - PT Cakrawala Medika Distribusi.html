@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diorama 3D Isometrik Audit Siklus Penjualan — PT Cakrawala Medika Distribusi</title>
+<style>
+  :root {
+    --bg: #0a1017; --panel: #111b26; --panel2: #172534; --border: #253b52;
+    --teal: #14b8a6; --amber: #f59e0b; --rose: #f43f5e; --sky: #38bdf8; --emerald: #10b981;
+    --text: #eef6fc; --muted: #8ea9c1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  header {
+    padding: 14px 24px; background: #0d151f; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  header h1 { font-size: 1.15rem; color: #fff; }
+  header p { font-size: 0.78rem; color: var(--muted); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; transition: 0.18s;
+  }
+  .btn:hover { border-color: var(--teal); color: #fff; }
+  .btn.active { background: rgba(20,184,166,0.22); border-color: var(--teal); color: #5eead4; }
+  .btn.xray { background: rgba(244,63,94,0.22); border-color: var(--rose); color: #fecdd3; }
+
+  .workspace {
+    flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; gap: 0;
+    min-height: calc(100vh - 115px);
+  }
+  @media (max-width: 980px) { .workspace { grid-template-columns: 1fr; } }
+
+  .canvas-wrap {
+    position: relative; background: radial-gradient(circle at 50% 42%, #132333 0%, #091018 78%);
+    overflow: hidden; border-right: 1px solid var(--border); min-height: 520px;
+  }
+  canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+  .hud-overlay {
+    position: absolute; top: 14px; left: 14px; pointer-events: none;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .hud-pill {
+    background: rgba(13,21,31,0.85); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 0.76rem; color: #cbd5e1;
+    backdrop-filter: blur(6px);
+  }
+  .hud-legend {
+    position: absolute; bottom: 14px; left: 14px; right: 14px;
+    display: flex; flex-wrap: wrap; gap: 10px; pointer-events: none;
+  }
+  .leg {
+    background: rgba(13,21,31,0.85); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 999px; font-size: 0.74rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  .inspector {
+    background: var(--panel); padding: 20px 22px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .zone-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .z-chip {
+    font-size: 0.74rem; padding: 5px 10px; border-radius: 8px;
+    background: var(--panel2); border: 1px solid var(--border);
+    color: var(--muted); cursor: pointer; font-weight: 600;
+  }
+  .z-chip.sel { background: rgba(20,184,166,0.2); border-color: var(--teal); color: #5eead4; }
+  .z-chip.risk { border-color: rgba(244,63,94,0.6); }
+
+  .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(20,184,166,0.18); color: #5eead4; margin-bottom: 6px; }
+  .tag.err { background: rgba(244,63,94,0.18); color: #fda4af; }
+  .insp-title { font-size: 1.22rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .box { background: var(--panel2); border-left: 4px solid var(--teal); padding: 11px 13px; border-radius: 8px; font-size: 0.86rem; line-height: 1.5; }
+  .box.err { border-left-color: var(--rose); background: rgba(244,63,94,0.09); }
+  ul.plist { padding-left: 18px; font-size: 0.85rem; line-height: 1.5; color: #d8eaf6; }
+  ul.plist li { margin-bottom: 5px; }
+  .kpi-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .km { background: #0d1620; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  .km .l { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+  .km .v { font-size: 1rem; font-weight: 700; color: #fff; margin-top: 2px; }
+  footer { text-align: center; padding: 10px; font-size: 0.76rem; color: var(--muted); border-top: 1px solid var(--border); background: #0d151f; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Diorama 3D Isometrik: Audit Siklus Penjualan &amp; Penagihan (Chapter 18)</h1>
+    <p>PT Cakrawala Medika Distribusi (Semarang) &bull; Tahun Buku 31 Desember 2025 &bull; Muhammad Salman Al Farisi Putra Khotib</p>
+  </div>
+  <div class="toolbar">
+    <button class="btn active" id="btn-play" onclick="togglePlay()">&#9208; Jeda Animasi</button>
+    <button class="btn" id="btn-xray" onclick="toggleXray()">&#128269; Mode X-Ray Risiko (Temuan AJE)</button>
+    <button class="btn" onclick="cycleZone()">&#10145; Tur Zona Berikutnya</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <div class="canvas-wrap">
+    <canvas id="isoCanvas"></canvas>
+    <div class="hud-overlay">
+      <div class="hud-pill"><strong>Klik gedung 3D</strong> untuk inspeksi pengendalian internal, dokumen sumber, &amp; temuan audit</div>
+      <div class="hud-pill" id="hud-mode">Mode Tampilan: <strong>Operasional Normal (Alur Dokumen &amp; Logistik Alkes)</strong></div>
+    </div>
+    <div class="hud-legend">
+      <div class="leg"><span class="dot" style="background:#38bdf8;"></span>Alur Dokumen (SO / SJ / INV)</div>
+      <div class="leg"><span class="dot" style="background:#10b981;"></span>Arus Kas &amp; Konfirmasi SA 505</div>
+      <div class="leg"><span class="dot" style="background:#f43f5e;"></span>Zona Risiko / Temuan AJE-01 s.d. AJE-05</div>
+    </div>
+  </div>
+
+  <aside class="inspector">
+    <div class="zone-tabs" id="zone-tabs"></div>
+    <div id="insp-content"></div>
+    <div class="kpi-mini">
+      <div class="km"><div class="l">Piutang Neto Audited</div><div class="v" style="color:#34d399;">Rp 45,33 M</div></div>
+      <div class="km"><div class="l">Total AJE Piutang &amp; CKPN</div><div class="v" style="color:#fda4af;">Rp 1,016 M</div></div>
+      <div class="km"><div class="l">Attributes (Bab 15)</div><div class="v" style="color:#fcd34d;">3/5 CUER &gt; TER</div></div>
+      <div class="km"><div class="l">MUS (Bab 17)</div><div class="v" style="color:#fda4af;">UMB Rp 3,75 M</div></div>
+    </div>
+  </aside>
+</div>
+
+<footer>
+  Diorama 3D Isometrik Praktik Auditing (CMD-C18-01) &bull; S1 Akuntansi FEB UNDIP &bull; Basis: Arens et al. 18th Ed. (Bab 14–18), SA 315/330/505/530, PSAK 109 &amp; 115
+</footer>
+
+<script>
+const canvas = document.getElementById('isoCanvas');
+const ctx = canvas.getContext('2d');
+
+let playing = true;
+let xray = false;
+let t = 0;
+let selectedId = 'sales';
+let hoveredId = null;
+
+// Isometric projection helper (grid gx, gy, gz -> screen x, y)
+let originX = 0, originY = 0, tileW = 48, tileH = 24;
+function iso(gx, gy, gz = 0) {
+  return {
+    x: originX + (gx - gy) * tileW,
+    y: originY + (gx + gy) * tileH - gz * 26
+  };
+}
+
+// 6 Isometric Campus Buildings
+const zones = [
+  {
+    id: 'sales', short: '1. Sales & Kredit', gx: 1.2, gy: 1.2, w: 1.8, d: 1.5, h: 1.7,
+    top: '#1e6f7a', left: '#144e57', right: '#0f3a41', risk: true,
+    tag: 'FUNGSI 1–2 • OTORISASI KREDIT (DEVIASI A1)',
+    title: 'Gedung Sales Order & Otorisasi Kredit',
+    desc: 'Pusat penerimaan Purchase Order (PO) dari 120 rumah sakit/klinik, penerbitan Sales Order (SO-CMD), dan evaluasi batas kredit oleh Manajer Kredit.',
+    docs: ['PO Pelanggan (RS/Klinik)', 'Sales Order bernomor urut (SO-CMD)', 'Formulir Persetujuan Kredit'],
+    finding: 'TEMUAN DEVIASI A1 (Bab 14 & 15): Pesanan mendesak akhir tahun (TX-10 / SO-CMD-2512-010) diproses tanpa paraf Manajer Kredit. CUER atribut A1 = 7,66% (> TER 6,00%).'
+  },
+  {
+    id: 'warehouse', short: '2. Gudang & Logistik', gx: 4.4, gy: 1.0, w: 2.1, d: 1.8, h: 1.9,
+    top: '#b45309', left: '#92400e', right: '#78350f', risk: true,
+    tag: 'FUNGSI 3 & 6 • GUDANG ALKES & CUTOFF (AJE-02, AJE-04)',
+    title: 'Gudang Alat Kesehatan & Dermaga Ekspedisi',
+    desc: 'Penyimpanan perangkat elektromedis (Infusion Pump, Defibrillator, Patient Monitor) dan reagen laboratorium. Menerbitkan Surat Jalan (SJ-CMD) & Laporan Penerimaan Retur (RPR-CMD).',
+    docs: ['Surat Jalan Ekspedisi (SJ-CMD)', 'Bukti Serah Terima (POD)', 'Laporan Penerimaan Barang Retur (RPR-CMD)'],
+    finding: 'TEMUAN MATERIAL (AJE-04 & AJE-02): (1) 12 unit Defibrillator (Rp 239,76 Jt) baru keluar gudang 2 Jan 2026 (SJ-CMD-2601-001) tapi dicatat penjualan 2025; (2) Retur 20 box Rapid Test (RPR-CMD-2512-004) tertahan 5 hari belum dibuat Memo Kredit.'
+  },
+  {
+    id: 'billing', short: '3. Billing & MedERP', gx: 1.2, gy: 4.1, w: 1.8, d: 1.6, h: 2.1,
+    top: '#4338ca', left: '#3730a3', right: '#312e81', risk: true,
+    tag: 'FUNGSI 4 • PENAGIHAN & ERP (AJE-01, AJE-03)',
+    title: 'Pusat Billing, Faktur Pajak & Server MedERP',
+    desc: 'Menerbitkan Faktur Penjualan (INV-CMD) dan Faktur Pajak PPN 11% berdasarkan Master Price List Q4 2025 serta membukukan Jurnal Penjualan.',
+    docs: ['Faktur Penjualan (INV-CMD)', 'Master Price List Resmi Q4 2025', 'Jurnal Penjualan & Faktur Pajak'],
+    finding: 'TEMUAN SISTEMIK (AJE-01 & AJE-03): Staf billing dapat menimpa harga manual di MedERP tanpa approval supervisor (CUER A3 = 10,12% > TER 6%; salah harga RS Permata Kasih Rp 39,96 Jt) & salah klasifikasi jasa kalibrasi Rp 45 Jt ke akun barang.'
+  },
+  {
+    id: 'accounting', short: '4. Akuntansi & CKPN', gx: 4.5, gy: 4.2, w: 1.9, d: 1.6, h: 1.8,
+    top: '#0f766e', left: '#115e59', right: '#134e4a', risk: true,
+    tag: 'FUNGSI 5, 7, 8 • KAS, PIUTANG & CKPN (AJE-05)',
+    title: 'Divisi Akuntansi, Treasury & Estimasi ECL',
+    desc: 'Mengelola penerimaan kas transfer bank (CR-CMD), rekonsiliasi buku pembantu piutang (Rp 48,20 M), penghapusan piutang (WO-CMD), dan perhitungan CKPN (PSAK 109).',
+    docs: ['Rekening Koran & Bukti Kas Masuk (CR-CMD)', 'Aged Trial Balance Piutang', 'Kertas Kerja ECL / CKPN (PSAK 109)'],
+    finding: 'TEMUAN MATERIAL (AJE-05): DSO melambat menjadi 42,5 hari (vs Net 30). CKPN tercatat klien Rp 1,85 M kurang saji Rp 709,42 Jt dibandingkan perhitungan audit ECL Rp 2,559 M.'
+  },
+  {
+    id: 'hospital', short: '5. RS & Klinik Klien', gx: 7.5, gy: 2.5, w: 1.7, d: 1.7, h: 2.3,
+    top: '#0284c7', left: '#0369a1', right: '#075985', risk: false,
+    tag: 'EKSTERNAL • KONFIRMASI POSITIF (SA 505)',
+    title: 'Jaringan 120 Rumah Sakit & Klinik Pelanggan',
+    desc: 'Mewakili pelanggan B2B utama di Jawa Tengah & DIY (RS Harapan Bunda, RS Permata Kasih Solo, RS Bhakti Wira Tamtama, RSUD Tugurejo, Klinik Sehat Sentosa).',
+    docs: ['35 Surat Konfirmasi Positif (74% Nilai AR)', 'Remittance Advice Pelunasan Jan 2026'],
+    finding: 'HASIL KONFIRMASI SA 505 (Bab 16): 29 akun cocok 100%, 3 akun melaporkan selisih yang mengonfirmasi AJE-01/02/04, dan 3 non-responden terverifikasi lunas lewat Subsequent Cash Receipts Januari 2026.'
+  },
+  {
+    id: 'auditor', short: '6. Pos Auditor KAP', gx: 3.1, gy: 7.0, w: 2.2, d: 1.5, h: 1.6,
+    top: '#059669', left: '#047857', right: '#065f46', risk: false,
+    tag: 'INDEPENDEN • TIM AUDITOR & OPINI FINAL',
+    title: 'Command Center Tim Auditor Independen (KAP)',
+    desc: 'Pusat eksekusi Vouching, Tracing, Attributes Sampling (n=60), Monetary Unit Sampling (n=72, J=Rp 669,44 Jt), evaluasi UMB (Rp 3,753 M > TM Rp 2,41 M), dan penyusunan Opini.',
+    docs: ['KKA Bab 14–17 (CMD-C14 s.d. C17)', 'Rekapitulasi AJE-01 s.d. AJE-05', 'Management Letter & Laporan Auditor Independen'],
+    finding: 'KEPUTUSAN FINAL: Populasi awal DITOLAK oleh MUS. Setelah seluruh AJE dibukukan (Piutang Neto Audited Rp 45.334.220.000) & fidusia Rp 15 M diungkap di CaLK, opini Wajar Tanpa Pengecualian (WTP) dapat diterbitkan.'
+  }
+];
+
+// Paths for animated packets (from zone -> to zone)
+const flows = [
+  { from: 'sales', to: 'warehouse', color: '#38bdf8', label: 'SO-CMD', speed: 0.0045, offset: 0.0 },
+  { from: 'warehouse', to: 'hospital', color: '#f59e0b', label: 'SJ-CMD', speed: 0.0038, offset: 0.35 },
+  { from: 'warehouse', to: 'billing', color: '#38bdf8', label: 'POD', speed: 0.0042, offset: 0.6 },
+  { from: 'billing', to: 'accounting', color: '#a78bfa', label: 'INV-CMD', speed: 0.0040, offset: 0.2 },
+  { from: 'hospital', to: 'accounting', color: '#10b981', label: 'KAS/CR', speed: 0.0035, offset: 0.75 },
+  { from: 'hospital', to: 'auditor', color: '#14b8a6', label: 'SA 505', speed: 0.0032, offset: 0.5 },
+  { from: 'auditor', to: 'billing', color: '#fb7185', label: 'VOUCH', speed: 0.0036, offset: 0.1 },
+  { from: 'auditor', to: 'accounting', color: '#fb7185', label: 'MUS/AJE', speed: 0.0036, offset: 0.85 }
+];
+
+function getZoneCenter(z) {
+  return iso(z.gx + z.w / 2, z.gy + z.d / 2, 0.2);
+}
+
+function drawIsoBox(gx, gy, w, d, h, cTop, cLeft, cRight, highlight, isRisk) {
+  const p0 = iso(gx, gy, 0);
+  const p1 = iso(gx + w, gy, 0);
+  const p2 = iso(gx + w, gy + d, 0);
+  const p3 = iso(gx, gy + d, 0);
+
+  const t0 = iso(gx, gy, h);
+  const t1 = iso(gx + w, gy, h);
+  const t2 = iso(gx + w, gy + d, h);
+  const t3 = iso(gx, gy + d, h);
+
+  // Drop shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.moveTo(p0.x, p0.y + 6);
+  ctx.lineTo(p1.x + 8, p1.y + 6);
+  ctx.lineTo(p2.x + 8, p2.y + 10);
+  ctx.lineTo(p3.x, p3.y + 10);
+  ctx.closePath();
+  ctx.fill();
+
+  // Left face (gy + d side)
+  ctx.fillStyle = (xray && isRisk) ? '#881337' : cLeft;
+  ctx.beginPath();
+  ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
+  ctx.closePath(); ctx.fill();
+
+  // Right face (gx + w side)
+  ctx.fillStyle = (xray && isRisk) ? '#4c0519' : cRight;
+  ctx.beginPath();
+  ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(t1.x, t1.y);
+  ctx.closePath(); ctx.fill();
+
+  // Top face
+  ctx.fillStyle = (xray && isRisk) ? '#e11d48' : cTop;
+  ctx.beginPath();
+  ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
+  ctx.closePath(); ctx.fill();
+
+  // Subtle architectural windows on left face
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  for (let wi = 0; wi < 2; wi++) {
+    const wx = gx + 0.35 + wi * (w * 0.42);
+    const wp0 = iso(wx, gy + d, h * 0.35);
+    const wp1 = iso(wx + 0.32, gy + d, h * 0.35);
+    const wp2 = iso(wx + 0.32, gy + d, h * 0.65);
+    const wp3 = iso(wx, gy + d, h * 0.65);
+    ctx.beginPath();
+    ctx.moveTo(wp0.x, wp0.y); ctx.lineTo(wp1.x, wp1.y); ctx.lineTo(wp2.x, wp2.y); ctx.lineTo(wp3.x, wp3.y);
+    ctx.closePath(); ctx.fill();
+  }
+
+  // Highlight stroke
+  if (highlight) {
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
+    ctx.closePath(); ctx.stroke();
+  }
+
+  // Pulsing risk beacon in X-Ray mode or always small dot
+  if (isRisk) {
+    const bc = iso(gx + w / 2, gy + d / 2, h + 0.35);
+    const pulse = 5 + Math.sin(t * 0.08) * 3;
+    ctx.fillStyle = xray ? 'rgba(244,63,94,0.45)' : 'rgba(244,63,94,0.25)';
+    ctx.beginPath(); ctx.arc(bc.x, bc.y, pulse + 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath(); ctx.arc(bc.x, bc.y, 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Label plate above roof
+  const lbl = iso(gx + w / 2, gy + d / 2, h + 0.72);
+  ctx.font = 'bold 11px Segoe UI, sans-serif';
+  const tw = ctx.measureText(zones.find(z => z.gx === gx && z.gy === gy).short).width;
+  ctx.fillStyle = highlight ? 'rgba(251,191,36,0.95)' : 'rgba(13,21,31,0.88)';
+  ctx.beginPath();
+  ctx.roundRect(lbl.x - tw / 2 - 8, lbl.y - 11, tw + 16, 20, 6);
+  ctx.fill();
+  ctx.strokeStyle = highlight ? '#fff' : '#253b52';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = highlight ? '#0a1017' : '#eef6fc';
+  ctx.textAlign = 'center';
+  ctx.fillText(zones.find(z => z.gx === gx && z.gy === gy).short, lbl.x, lbl.y + 3);
+}
+
+function drawGrid() {
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.09)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 10; i++) {
+    const a = iso(i, 0, 0), b = iso(i, 9.5, 0);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    const c = iso(0, i, 0), d = iso(10, i, 0);
+    ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+  }
+}
+
+function drawFlows() {
+  flows.forEach(f => {
+    const zA = zones.find(z => z.id === f.from);
+    const zB = zones.find(z => z.id === f.to);
+    const pA = getZoneCenter(zA);
+    const pB = getZoneCenter(zB);
+
+    // Road/conduit line
+    ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Moving glowing packet
+    const prog = (t * f.speed + f.offset) % 1;
+    const px = pA.x + (pB.x - pA.x) * prog;
+    const py = pA.y + (pB.y - pA.y) * prog - Math.sin(prog * Math.PI) * 18;
+    ctx.fillStyle = f.color;
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = 'bold 9px Segoe UI, sans-serif';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.textAlign = 'center';
+    ctx.fillText(f.label, px, py - 8);
+  });
+}
+
+function resize() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * window.devicePixelRatio;
+  canvas.height = rect.height * window.devicePixelRatio;
+  ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+  tileW = Math.min(rect.width / 19.5, 48);
+  tileH = tileW * 0.5;
+  originX = rect.width * 0.49;
+  originY = rect.height * 0.16;
+}
+
+function render() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  drawGrid();
+  drawFlows();
+
+  // Painter's algorithm: sort zones by (gx + gy)
+  const sorted = [...zones].sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
+  sorted.forEach(z => {
+    drawIsoBox(z.gx, z.gy, z.w, z.d, z.h, z.top, z.left, z.right, z.id === selectedId || z.id === hoveredId, z.risk);
+  });
+
+  if (playing) t += 1;
+  requestAnimationFrame(render);
+}
+
+// Hit detection on canvas click
+canvas.addEventListener('click', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  let best = null, bestDist = 90;
+  zones.forEach(z => {
+    const c = iso(z.gx + z.w / 2, z.gy + z.d / 2, z.h * 0.55);
+    const d = Math.hypot(mx - c.x, my - c.y);
+    if (d < bestDist) { bestDist = d; best = z.id; }
+  });
+  if (best) selectZone(best);
+});
+
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  let best = null, bestDist = 85;
+  zones.forEach(z => {
+    const c = iso(z.gx + z.w / 2, z.gy + z.d / 2, z.h * 0.55);
+    const d = Math.hypot(mx - c.x, my - c.y);
+    if (d < bestDist) { bestDist = d; best = z.id; }
+  });
+  hoveredId = best;
+});
+
+function renderTabs() {
+  document.getElementById('zone-tabs').innerHTML = zones.map(z =>
+    `<button class="z-chip ${z.id === selectedId ? 'sel' : ''} ${z.risk ? 'risk' : ''}" onclick="selectZone('${z.id}')">${z.short}</button>`
+  ).join('');
+}
+
+function selectZone(id) {
+  selectedId = id;
+  renderTabs();
+  const z = zones.find(x => x.id === id);
+  document.getElementById('insp-content').innerHTML = `
+    <span class="tag ${z.risk ? 'err' : ''}">${z.tag}</span>
+    <div class="insp-title">${z.title}</div>
+    <p style="font-size:0.86rem;color:#cbd5e1;line-height:1.5;margin-bottom:10px;">${z.desc}</p>
+    <div style="font-size:0.76rem;font-weight:700;color:#5eead4;text-transform:uppercase;margin-bottom:5px;">Dokumen &amp; Bukti Audit Utama:</div>
+    <ul class="plist">${z.docs.map(d => `<li>${d}</li>`).join('')}</ul>
+    <div class="box ${z.risk ? 'err' : ''}" style="margin-top:10px;">
+      <strong>Analisis Audit PT Cakrawala Medika Distribusi:</strong><br>${z.finding}
+    </div>
+  `;
+}
+
+function togglePlay() {
+  playing = !playing;
+  const b = document.getElementById('btn-play');
+  b.innerHTML = playing ? '&#9208; Jeda Animasi' : '&#9654; Jalankan Animasi';
+  b.classList.toggle('active', playing);
+}
+
+function toggleXray() {
+  xray = !xray;
+  const b = document.getElementById('btn-xray');
+  b.classList.toggle('xray', xray);
+  document.getElementById('hud-mode').innerHTML = xray
+    ? 'Mode Tampilan: <strong style="color:#fda4af;">X-RAY RISIKO AUDIT (4 Zona Merah Bermasalah)</strong>'
+    : 'Mode Tampilan: <strong>Operasional Normal (Alur Dokumen &amp; Logistik Alkes)</strong>';
+}
+
+function cycleZone() {
+  const idx = zones.findIndex(z => z.id === selectedId);
+  selectZone(zones[(idx + 1) % zones.length].id);
+}
+
+window.addEventListener('resize', resize);
+resize();
+selectZone('sales');
+render();
+</script>
+</body>
+</html>

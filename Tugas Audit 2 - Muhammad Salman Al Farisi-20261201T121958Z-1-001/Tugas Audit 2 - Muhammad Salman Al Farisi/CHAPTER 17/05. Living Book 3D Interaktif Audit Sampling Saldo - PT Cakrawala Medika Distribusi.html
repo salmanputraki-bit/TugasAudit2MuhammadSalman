@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Living Book 3D — Audit Sampling Saldo (MUS) Arens Bab 17</title>
+<style>
+  :root { --bg1: #0b0e20; --bg2: #1c224a; --gold: #e0b05c; --paper: #fdfbf6; --ink: #1e293b; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Georgia', serif; background: radial-gradient(circle at center, var(--bg2) 0%, var(--bg1) 75%); color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 14px; overflow-x: hidden; }
+  .topbar { width: 100%; max-width: 1060px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-family: 'Segoe UI', sans-serif; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.14); }
+  .topbar h1 { font-size: 1.05rem; } .topbar span { font-size: 0.8rem; color: #a5b4fc; }
+  .toc { background: #1a214a; color: #fff; border: 1px solid #3f4e99; padding: 6px 12px; border-radius: 8px; font-size: 0.84rem; }
+  .stage { perspective: 2200px; width: 100%; max-width: 960px; height: 530px; display: flex; align-items: center; justify-content: center; margin: 16px 0; }
+  .book { position: relative; width: 440px; height: 510px; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.25,0.8,0.25,1); }
+  .book.opened { transform: translateX(220px); } .book.closed-end { transform: translateX(440px); }
+  .sheet { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; transition: transform 0.85s cubic-bezier(0.645,0.045,0.355,1); cursor: pointer; }
+  .sheet.flipped { transform: rotateY(-180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 3px 12px 12px 3px; padding: 26px 26px 32px; overflow-y: auto; background: var(--paper); color: var(--ink); border: 1px solid #e2ddd0; box-shadow: inset 12px 0 24px rgba(0,0,0,0.08), 0 14px 30px rgba(0,0,0,0.45); }
+  .face.back { transform: rotateY(180deg); border-radius: 12px 3px 3px 12px; box-shadow: inset -12px 0 24px rgba(0,0,0,0.08), 0 14px 30px rgba(0,0,0,0.45); }
+  .cover { background: linear-gradient(145deg, #252063 0%, #101336 100%); color: #fff; border: 2px solid var(--gold); display: flex; flex-direction: column; justify-content: space-between; }
+  .c-badge { font-family: 'Segoe UI', sans-serif; font-size: 0.72rem; letter-spacing: 2px; color: var(--gold); border-bottom: 1px solid rgba(224,176,92,0.4); padding-bottom: 8px; }
+  .c-title { font-size: 1.7rem; line-height: 1.25; margin: 16px 0 10px; }
+  .c-meta { font-family: 'Segoe UI', sans-serif; font-size: 0.8rem; background: rgba(255,255,255,0.07); padding: 12px; border-radius: 8px; border-left: 3px solid var(--gold); line-height: 1.5; }
+  .hdr { font-family: 'Segoe UI', sans-serif; font-size: 0.72rem; font-weight: 700; color: #312e81; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 5px; margin-bottom: 12px; display: flex; justify-content: space-between; }
+  .face h2 { font-size: 1.15rem; color: #312e81; margin-bottom: 9px; }
+  .face p { font-size: 0.87rem; line-height: 1.55; margin-bottom: 9px; text-align: justify; }
+  .face ul { padding-left: 18px; font-size: 0.84rem; line-height: 1.5; margin-bottom: 9px; }
+  .face li { margin-bottom: 5px; }
+  .note { background: #eef2ff; border-left: 3.5px solid #4338ca; padding: 9px 11px; font-family: 'Segoe UI', sans-serif; font-size: 0.82rem; border-radius: 4px; margin: 8px 0; }
+  .note.err { background: #fef2f2; border-left-color: #dc2626; color: #7f1d1d; }
+  table.m { width: 100%; border-collapse: collapse; font-family: 'Segoe UI', sans-serif; font-size: 0.76rem; margin: 8px 0; }
+  table.m th { background: #312e81; color: #fff; padding: 5px 6px; text-align: left; }
+  table.m td { border: 1px solid #cbd5e1; padding: 5px 6px; }
+  table.m td.r { text-align: right; }
+  .ctrls { display: flex; align-items: center; gap: 14px; font-family: 'Segoe UI', sans-serif; }
+  .btn { background: #312e81; color: #fff; border: 1px solid #6366f1; padding: 9px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div><h1>Living Book 3D &mdash; Audit Sampling Pengujian Rinci Saldo (Arens Bab 17)</h1><span>PT Cakrawala Medika Distribusi &bull; Klik halaman atau gunakan tombol Panah Kiri/Kanan</span></div>
+  <select class="toc" id="toc" onchange="go(parseInt(this.value))">
+    <option value="0">Sampul Depan</option>
+    <option value="1">Hal 1–2: Konsep MUS &amp; Perencanaan Sampel</option>
+    <option value="2">Hal 3–4: Rumus n, Interval J &amp; Tainting %</option>
+    <option value="3">Hal 5–6: Evaluasi UMB vs TM &amp; Classical Variables</option>
+    <option value="4">Sampul Belakang: Keputusan Final &amp; Transisi Bab 18</option>
+  </select>
+</div>
+
+<div class="stage"><div class="book" id="bk">
+  <div class="sheet" id="sh1" style="z-index:4" onclick="tap(1)">
+    <div class="face cover">
+      <div class="c-badge">PENGAUDITAN &amp; ASURANS 2 &bull; CHAPTER 17</div>
+      <div><div class="c-title">Audit Sampling untuk Pengujian Rinci Saldo (MUS)</div><p style="font-family:'Segoe UI',sans-serif;font-size:0.88rem;color:#c7d2fe;">Monetary Unit Sampling, Tainting Percentage, Upper Misstatement Bound, &amp; Perbandingan Classical Variables Sampling</p></div>
+      <div class="c-meta"><strong>Klien:</strong> PT Cakrawala Medika Distribusi (Semarang)<br><strong>Populasi AR:</strong> Rp 48.200.000.000 (120 Akun)<br><strong>Penyusun:</strong> Muhammad Salman Al Farisi Putra Khotib<br><strong>Indeks:</strong> CMD-C17-05</div>
+    </div>
+    <div class="face back">
+      <div class="hdr"><span>BAB 17 &bull; PENGANTAR MUS</span><span>Halaman 1</span></div>
+      <h2>1. Hakikat Monetary Unit Sampling (MUS)</h2>
+      <p>Berbeda dengan <em>Attributes Sampling</em> (Bab 15) yang mengukur frekuensi deviasi pengendalian, <strong>Monetary Unit Sampling (MUS)</strong> mengukur dampak salah saji moneter (dalam Rupiah) pada saldo akun Laporan Keuangan.</p>
+      <ul>
+        <li><strong>Unit Sampling:</strong> Setiap 1 Rupiah individual di dalam saldo Piutang Usaha Rp 48.200.000.000.</li>
+        <li><strong>Stratifikasi Otomatis:</strong> Akun rumah sakit bersaldo besar otomatis memiliki probabilitas terpilih lebih tinggi.</li>
+        <li><strong>Fokus Utama:</strong> Sangat kuat mendeteksi <em>overstatement</em> (lebih saji) piutang akibat cutoff dan salah harga.</li>
+      </ul>
+      <div class="note">Pada PT Cakrawala Medika Distribusi, MUS dipilih karena Control Risk TINGGI dan 120 akun pelanggan memiliki distribusi saldo yang miring (skewed).</div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sh2" style="z-index:3" onclick="tap(2)">
+    <div class="face front">
+      <div class="hdr"><span>PERENCANAAN SAMPEL MUS</span><span>Halaman 2</span></div>
+      <h2>2. Parameter &amp; Penentuan Ukuran Sampel (n)</h2>
+      <p>Menggunakan ARIA = 5% (keyakinan 95%, Faktor Poisson <code>R0 = 3,00</code>, <em>Expansion Factor</em> = 1,60):</p>
+      <table class="m">
+        <tr><th>Parameter MUS</th><th class="r">Nilai</th></tr>
+        <tr><td>Nilai Buku Populasi (BV)</td><td class="r">Rp 48.200.000.000</td></tr>
+        <tr><td>Tolerable Misstatement (TM = 5%)</td><td class="r">Rp 2.410.000.000</td></tr>
+        <tr><td>Expected Misstatement (EM = 10% TM)</td><td class="r">Rp 241.000.000</td></tr>
+        <tr><td><strong>Ukuran Sampel MUS (n)</strong></td><td class="r"><strong>72 Unit Moneter</strong></td></tr>
+        <tr><td><strong>Sampling Interval (J = BV / n)</strong></td><td class="r"><strong>Rp 669,444,444</strong></td></tr>
+      </table>
+      <p>Rumus: <code>n = (48,20 M &times; 3,00) / (2,41 M &minus; 241 Jt &times; 1,6) = 71.43 &rarr; 72</code>.</p>
+    </div>
+    <div class="face back">
+      <div class="hdr"><span>TAINTING PERCENTAGE</span><span>Halaman 3</span></div>
+      <h2>3. Temuan Sampel &amp; Perhitungan Tainting</h2>
+      <p>Seluruh 3 salah saji ditemukan pada akun dengan nilai buku &lt; J, diurutkan dari <em>tainting</em> tertinggi (<code>(BV &minus; AV) / BV</code>):</p>
+      <table class="m">
+        <tr><th>Pelanggan (Ref)</th><th class="r">Salah Saji</th><th class="r">Tainting</th><th class="r">Proyeksi</th></tr>
+        <tr><td>RS Bhakti Wira (AJE-04)</td><td class="r">239,76 Jt</td><td class="r">100,00%</td><td class="r">669.44 Jt</td></tr>
+        <tr><td>Klinik Sehat (AJE-02)</td><td class="r">26,64 Jt</td><td class="r">40,00%</td><td class="r">267.78 Jt</td></tr>
+        <tr><td>RS Permata (AJE-01)</td><td class="r">39,96 Jt</td><td class="r">16,67%</td><td class="r">111.57 Jt</td></tr>
+      </table>
+      <div class="note">Total Proyeksi Salah Saji Dasar (<em>Projected Misstatement</em>) = <strong>Rp 1,048,796,296</strong>.</div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sh3" style="z-index:2" onclick="tap(3)">
+    <div class="face front">
+      <div class="hdr"><span>EVALUASI UMB vs TM</span><span>Halaman 4</span></div>
+      <h2>4. Kalkulasi Upper Misstatement Bound (UMB)</h2>
+      <table class="m">
+        <tr><th>Komponen UMB (ARIA 5%)</th><th class="r">Nominal (Rp)</th></tr>
+        <tr><td>Basic Precision (3,00 &times; J)</td><td class="r">2,008,333,333</td></tr>
+        <tr><td>Projected Misstatement (&Sigma; Taint &times; J)</td><td class="r">1,048,796,296</td></tr>
+        <tr><td>Incremental Allowance (Faktor 1,74; 1,56; 1,45)</td><td class="r">695,552,778</td></tr>
+        <tr><td><strong>UPPER MISSTATEMENT BOUND (UMB)</strong></td><td class="r"><strong>3,752,682,407</strong></td></tr>
+        <tr><td>Tolerable Misstatement (TM)</td><td class="r">2.410.000.000</td></tr>
+      </table>
+      <div class="note err"><strong>KEPUTUSAN: TOLAK POPULASI!</strong> Karena UMB (Rp 3.753 M) &gt; TM (Rp 2,410 M), saldo piutang tidak dapat diterima tanpa pembukuan koreksi AJE-01 s.d. AJE-05 &amp; pengujian 100% cutoff.</div>
+    </div>
+    <div class="face back">
+      <div class="hdr"><span>PERBANDINGAN METODE</span><span>Halaman 5</span></div>
+      <h2>5. MUS vs Classical Variables Sampling</h2>
+      <p>Kapan auditor beralih ke <em>Classical Variables Sampling</em> (Difference, Ratio, atau Mean-per-Unit Estimation)?</p>
+      <ul>
+        <li><strong>Kelebihan Classical Variables:</strong> Lebih efektif jika terdapat banyak salah saji <em>understatement</em> (kurang saji), saldo nol/negatif, atau tingkat salah saji populasi sangat tinggi.</li>
+        <li><strong>Kelemahan Classical Variables:</strong> Memerlukan estimasi standar deviasi populasi dan rentan terhadap distribusi yang sangat miring.</li>
+      </ul>
+      <div class="note">Untuk piutang usaha B2B PT Cakrawala Medika Distribusi yang dominan risiko <em>overstatement</em>, MUS tetap menjadi pilihan paling efisien &amp; presisi.</div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sh4" style="z-index:1" onclick="tap(4)">
+    <div class="face front">
+      <div class="hdr"><span>REKONSILIASI FINAL</span><span>Halaman 6</span></div>
+      <h2>6. Integrasi Hasil Audit Bab 14–17</h2>
+      <ul>
+        <li><strong>Bab 14 (Transaksi):</strong> 4 temuan AJE-01 s.d. AJE-04 (Piutang Bruto turun Rp 306,36 Jt).</li>
+        <li><strong>Bab 15 (Attributes):</strong> 3/5 atribut CUER &gt; TER &rarr; Control Risk TINGGI.</li>
+        <li><strong>Bab 16 (Saldo &amp; SA 505):</strong> 35 Konfirmasi Positif + AJE-05 CKPN Rp 709,42 Jt.</li>
+        <li><strong>Bab 17 (MUS):</strong> UMB Rp 3.753 M &gt; TM Rp 2,41 M &rarr; memvalidasi perlunya koreksi menyeluruh &amp; uji cutoff 100%.</li>
+      </ul>
+      <p>Saldo Piutang Usaha Neto Final (Audited): <strong>Rp 45.334.220.000</strong>.</p>
+    </div>
+    <div class="face cover back">
+      <div class="c-badge">PENUTUP CHAPTER 17 &bull; TRANSISI BAB 18</div>
+      <div><h2 style="color:var(--gold);font-size:1.35rem;margin-bottom:10px;">Siap Menuju Visualisasi Diorama 3D</h2><p style="color:#e2e8f0;font-size:0.88rem;">Seluruh arsitektur kuantitatif dan kertas kerja audit PT Cakrawala Medika Distribusi telah tervalidasi penuh. Tahap akhir pada <strong>Chapter 18</strong> akan membawa seluruh alur bisnis dan pengendalian internal ini ke dalam <strong>Diorama 3D Isometrik &amp; Anatomi Praktik Auditing</strong>.</p></div>
+      <div class="c-meta"><strong>Living Book 3D &mdash; CMD-C17-05</strong><br>Muhammad Salman Al Farisi Putra Khotib &bull; S1 Akuntansi FEB UNDIP</div>
+    </div>
+  </div>
+</div></div>
+
+<div class="ctrls">
+  <button class="btn" id="bp" onclick="prev()">&larr; Sebelumnya</button>
+  <span id="ind" style="font-size:0.85rem;color:#c7d2fe;min-width:130px;text-align:center;">Sampul Depan (0/4)</span>
+  <button class="btn" id="bn" onclick="next()">Berikutnya &rarr;</button>
+</div>
+
+<script>
+let cur = 0, tot = 4;
+const bk = document.getElementById('bk'), toc = document.getElementById('toc');
+const lbls = ["Sampul Depan (0/4)", "Halaman 1–2 (1/4)", "Halaman 3–4 (2/4)", "Halaman 5–6 (3/4)", "Sampul Belakang (4/4)"];
+function upd() {
+  bk.classList.remove('opened','closed-end');
+  if (cur === tot) bk.classList.add('closed-end');
+  else if (cur > 0) bk.classList.add('opened');
+  for (let i = 1; i <= tot; i++) {
+    const s = document.getElementById('sh' + i);
+    if (i <= cur) { s.classList.add('flipped'); s.style.zIndex = i; }
+    else { s.classList.remove('flipped'); s.style.zIndex = tot - i + 1; }
+  }
+  document.getElementById('ind').innerText = lbls[cur];
+  document.getElementById('bp').disabled = cur === 0;
+  document.getElementById('bn').disabled = cur === tot;
+  toc.value = cur;
+}
+function next() { if (cur < tot) { cur++; upd(); } }
+function prev() { if (cur > 0) { cur--; upd(); } }
+function go(v) { cur = Math.max(0, Math.min(tot, v)); upd(); }
+function tap(i) { if (i > cur) next(); else prev(); }
+document.addEventListener('keydown', e => { if (e.key==='ArrowRight') next(); if (e.key==='ArrowLeft') prev(); });
+upd();
+</script>
+</body>
+</html>

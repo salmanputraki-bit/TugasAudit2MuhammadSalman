@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Arsitektur Audit &amp; Simulator MUS — PT Cakrawala Medika Distribusi</title>
+<style>
+  :root {
+    --bg: #080d1a; --panel: #10192e; --panel2: #172340; --border: #263863;
+    --primary: #6366f1; --sky: #38bdf8; --emerald: #10b981; --rose: #f43f5e; --amber: #f59e0b;
+    --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header { padding: 18px 28px; background: #0d1528; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  header h1 { font-size: 1.2rem; color: #fff; }
+  header p { font-size: 0.8rem; color: var(--muted); }
+  main { max-width: 1360px; margin: 0 auto; padding: 22px 28px 44px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .kpi .l { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi .v { font-size: 1.38rem; font-weight: 800; margin: 4px 0; color: #fff; }
+  .kpi .s { font-size: 0.78rem; color: var(--sky); }
+  .kpi.danger .v { color: #fda4af; }
+  .kpi.danger .s { color: #fb7185; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; margin-bottom: 20px; }
+  @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .card h2 { font-size: 1.05rem; margin-bottom: 6px; }
+  .sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
+  .ctrl { margin-bottom: 14px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; margin-bottom: 5px; }
+  input[type="range"], select { width: 100%; accent-color: var(--primary); }
+  select { background: var(--panel2); color: #fff; border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; font-size: 0.88rem; }
+  .verdict { padding: 14px 16px; border-radius: 10px; font-weight: 700; text-align: center; margin-top: 12px; font-size: 0.95rem; }
+  .verdict.reject { background: rgba(244,63,94,0.18); border: 1px solid var(--rose); color: #fecdd3; }
+  .verdict.accept { background: rgba(16,185,129,0.18); border: 1px solid var(--emerald); color: #a7f3d0; }
+  .bar-wrap { margin: 12px 0; }
+  .bar-lbl { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px; }
+  .bar-track { height: 14px; background: var(--panel2); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 8px; }
+  th, td { padding: 9px 11px; border: 1px solid var(--border); text-align: left; }
+  th { background: #19264a; color: #a5b4fc; }
+  td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+  footer { text-align: center; padding: 18px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Dashboard Arsitektur Audit &amp; Simulator MUS (Arens Bab 17)</h1>
+    <p>PT Cakrawala Medika Distribusi &bull; Populasi Piutang Usaha Rp 48,20 Miliar (120 Akun) &bull; Auditor: Muhammad Salman Al Farisi Putra Khotib</p>
+  </div>
+  <div style="font-size:0.8rem;color:#a5b4fc;background:#172340;padding:6px 12px;border-radius:8px;border:1px solid var(--border);">
+    Indeks KKA: <strong>CMD-C17-04</strong>
+  </div>
+</header>
+
+<main>
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="l">Ukuran Sampel MUS (n)</div>
+      <div class="v" id="kpi-n">72 Unit</div>
+      <div class="s" id="kpi-j">Interval J: Rp 669,444,444</div>
+    </div>
+    <div class="kpi">
+      <div class="l">Basic Precision (R0 &times; J)</div>
+      <div class="v" id="kpi-bp">Rp 2.008 M</div>
+      <div class="s">Batas atas pada 0 salah saji</div>
+    </div>
+    <div class="kpi danger">
+      <div class="l">Upper Misstatement Bound</div>
+      <div class="v" id="kpi-umb">Rp 3.753 M</div>
+      <div class="s" id="kpi-tm">vs TM: Rp 2,410 M</div>
+    </div>
+    <div class="kpi">
+      <div class="l">Piutang Neto Audited</div>
+      <div class="v" style="color:#6ee7b7;">Rp 45,33 M</div>
+      <div class="s">Setelah AJE-01 s.d. AJE-05</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Simulator Live Monetary Unit Sampling (MUS)</h2>
+      <p class="sub">Sesuaikan parameter perencanaan di bawah untuk menghitung ulang ukuran sampel (n), interval (J), dan Upper Misstatement Bound (UMB) secara real-time.</p>
+      <div class="ctrl">
+        <label><span>Tolerable Misstatement (TM — % dari Rp 48,2 M)</span><span id="lbl-tm">5,0% (Rp 2,41 M)</span></label>
+        <input type="range" id="in-tm" min="3" max="10" step="0.5" value="5" oninput="recalcMUS()">
+      </div>
+      <div class="ctrl">
+        <label><span>Expected Misstatement (EM — Rp Juta)</span><span id="lbl-em">Rp 241 Jt</span></label>
+        <input type="range" id="in-em" min="0" max="600" step="20" value="241" oninput="recalcMUS()">
+      </div>
+      <div class="ctrl">
+        <label><span>ARIA (Risk of Incorrect Acceptance)</span></label>
+        <select id="in-aria" onchange="recalcMUS()">
+          <option value="5" selected>5% (Confidence 95% — R0 = 3,00 | Default Klien)</option>
+          <option value="10">10% (Confidence 90% — R0 = 2,31)</option>
+        </select>
+      </div>
+      <div class="verdict reject" id="verdict-box">KEPUTUSAN: TOLAK POPULASI (UMB MELEBIHI TM — WAJIB KOREKSI)</div>
+    </div>
+
+    <div class="card">
+      <h2>Komposisi Upper Misstatement Bound (UMB) vs TM</h2>
+      <p class="sub">Visualisasi proporsi Basic Precision, Projected Misstatement, dan Incremental Allowance terhadap Tolerable Misstatement.</p>
+      <div class="bar-wrap">
+        <div class="bar-lbl"><span>1. Basic Precision (R0 &times; J)</span><strong id="b-bp-txt"></strong></div>
+        <div class="bar-track"><div class="bar-fill" id="b-bp" style="background:#38bdf8;width:50%;"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-lbl"><span>2. Projected Misstatement (&Sigma; Tainting &times; J)</span><strong id="b-pm-txt"></strong></div>
+        <div class="bar-track"><div class="bar-fill" id="b-pm" style="background:#f59e0b;width:28%;"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-lbl"><span>3. Incremental Allowance for Sampling Risk</span><strong id="b-ia-txt"></strong></div>
+        <div class="bar-track"><div class="bar-fill" id="b-ia" style="background:#f43f5e;width:20%;"></div></div>
+      </div>
+      <hr style="border-color:var(--border);margin:14px 0;">
+      <div class="bar-wrap">
+        <div class="bar-lbl"><span><strong>TOTAL UMB</strong></span><strong id="b-umb-txt" style="color:#fda4af;"></strong></div>
+        <div class="bar-track"><div class="bar-fill" id="b-umb" style="background:linear-gradient(90deg,#f59e0b,#f43f5e);width:100%;"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-lbl"><span><strong>BATAS TOLERABLE MISSTATEMENT (TM)</strong></span><strong id="b-tm-txt" style="color:#6ee7b7;"></strong></div>
+        <div class="bar-track"><div class="bar-fill" id="b-tm" style="background:#10b981;width:64%;"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Rincian 3 Temuan Salah Saji Sampel MUS (Peringkat Tainting Tertinggi ke Terendah)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th><th>ID Sampel</th><th>Pelanggan &amp; Referensi AJE</th>
+          <th class="r">Nilai Buku (Rp)</th><th class="r">Nilai Audit (Rp)</th>
+          <th class="r">Salah Saji (Rp)</th><th class="r">Tainting %</th>
+          <th class="r">Proyeksi (Taint &times; J)</th>
+        </tr>
+      </thead>
+      <tbody id="mus-tbl"></tbody>
+    </table>
+  </div>
+</main>
+
+<footer>
+  Dashboard Arsitektur Audit &amp; MUS Simulator (CMD-C17-04) &bull; PT Cakrawala Medika Distribusi &bull; Muhammad Salman Al Farisi Putra Khotib
+</footer>
+
+<script>
+const BV = 48200000000;
+const findings = [
+  { rank: 1, id: "MUS-14", cust: "RS Bhakti Wira Tamtama Semarang (AJE-04 Cutoff)", bv: 239760000, av: 0 },
+  { rank: 2, id: "MUS-39", cust: "Klinik Pratama Sehat Sentosa Magelang (AJE-02 Retur)", bv: 66600000, av: 39960000 },
+  { rank: 3, id: "MUS-52", cust: "RS Permata Kasih Solo (AJE-01 Salah Harga)", bv: 239760000, av: 199800000 }
+];
+const pois = {
+  "5":  { r0: 3.00, inc: [1.74, 1.56, 1.45], exp: 1.6 },
+  "10": { r0: 2.31, inc: [1.58, 1.43, 1.36], exp: 1.5 }
+};
+const fmtRp = v => "Rp " + Math.round(v).toLocaleString('id-ID');
+const fmtM = v => "Rp " + (v / 1e9).toFixed(3) + " M";
+
+function recalcMUS() {
+  const tmPct = parseFloat(document.getElementById('in-tm').value);
+  const tm = BV * (tmPct / 100);
+  const em = parseFloat(document.getElementById('in-em').value) * 1e6;
+  const ariaKey = document.getElementById('in-aria').value;
+  const p = pois[ariaKey];
+
+  document.getElementById('lbl-tm').innerText = tmPct.toFixed(1) + "% (" + fmtM(tm) + ")";
+  document.getElementById('lbl-em').innerText = "Rp " + Math.round(em/1e6) + " Jt";
+
+  const denom = Math.max(tm - em * p.exp, 5e8);
+  const n = Math.ceil((BV * p.r0) / denom);
+  const J = BV / n;
+  const bp = p.r0 * J;
+
+  let totProj = 0, totIncAllow = 0;
+  let rowsHtml = "";
+  findings.forEach((f, idx) => {
+    const diff = f.bv - f.av;
+    const taint = diff / f.bv;
+    const proj = taint * J;
+    totProj += proj;
+    totIncAllow += (p.inc[idx] - 1) * proj;
+    rowsHtml += `<tr>
+      <td>#${f.rank}</td><td>${f.id}</td><td>${f.cust}</td>
+      <td class="r">${f.bv.toLocaleString('id-ID')}</td>
+      <td class="r">${f.av.toLocaleString('id-ID')}</td>
+      <td class="r">${diff.toLocaleString('id-ID')}</td>
+      <td class="r"><strong>${(taint*100).toFixed(2)}%</strong></td>
+      <td class="r">${Math.round(proj).toLocaleString('id-ID')}</td>
+    </tr>`;
+  });
+
+  const umb = bp + totProj + totIncAllow;
+  document.getElementById('mus-tbl').innerHTML = rowsHtml;
+  document.getElementById('kpi-n').innerText = n + " Unit";
+  document.getElementById('kpi-j').innerText = "Interval J: " + fmtRp(J);
+  document.getElementById('kpi-bp').innerText = fmtM(bp);
+  document.getElementById('kpi-umb').innerText = fmtM(umb);
+  document.getElementById('kpi-tm').innerText = "vs TM: " + fmtM(tm);
+
+  const maxScale = Math.max(umb, tm) * 1.05;
+  document.getElementById('b-bp').style.width = (bp / maxScale * 100) + "%";
+  document.getElementById('b-pm').style.width = (totProj / maxScale * 100) + "%";
+  document.getElementById('b-ia').style.width = (totIncAllow / maxScale * 100) + "%";
+  document.getElementById('b-umb').style.width = (umb / maxScale * 100) + "%";
+  document.getElementById('b-tm').style.width = (tm / maxScale * 100) + "%";
+
+  document.getElementById('b-bp-txt').innerText = fmtRp(bp);
+  document.getElementById('b-pm-txt').innerText = fmtRp(totProj);
+  document.getElementById('b-ia-txt').innerText = fmtRp(totIncAllow);
+  document.getElementById('b-umb-txt').innerText = fmtRp(umb);
+  document.getElementById('b-tm-txt').innerText = fmtRp(tm);
+
+  const vb = document.getElementById('verdict-box');
+  if (umb > tm) {
+    vb.className = "verdict reject";
+    vb.innerText = "KEPUTUSAN: TOLAK POPULASI (UMB " + fmtM(umb) + " > TM " + fmtM(tm) + " — WAJIB KOREKSI)";
+  } else {
+    vb.className = "verdict accept";
+    vb.innerText = "KEPUTUSAN: TERIMA POPULASI (UMB " + fmtM(umb) + " <= TM " + fmtM(tm) + ")";
+  }
+}
+recalcMUS();
+</script>
+</body>
+</html>

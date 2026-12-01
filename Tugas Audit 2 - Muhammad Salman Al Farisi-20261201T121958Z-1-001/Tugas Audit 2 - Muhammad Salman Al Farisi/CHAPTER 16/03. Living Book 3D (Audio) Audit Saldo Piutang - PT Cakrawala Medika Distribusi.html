@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Living Book 3D — Audit Saldo Piutang Usaha (PT Cakrawala Medika Distribusi)</title>
+<style>
+  :root {
+    --bg1: #0b1622;
+    --bg2: #13293d;
+    --cover: #0f4c5c;
+    --gold: #d4a359;
+    --paper: #fcfaf4;
+    --paper-edge: #e8e2d5;
+    --ink: #1c2833;
+    --muted: #566573;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: radial-gradient(circle at center, var(--bg2) 0%, var(--bg1) 75%);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow-x: hidden;
+    padding: 18px 14px;
+  }
+  .topbar {
+    width: 100%; max-width: 1080px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; font-family: 'Segoe UI', system-ui, sans-serif;
+    padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .topbar h1 { font-size: 1.05rem; font-weight: 700; color: #f8fafc; }
+  .topbar span { font-size: 0.8rem; color: #94a3b8; }
+  .toc-select {
+    background: #102a3c; color: #fff; border: 1px solid #2b5a75;
+    padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+  }
+
+  /* 3D Stage */
+  .stage {
+    perspective: 2200px;
+    width: 100%;
+    max-width: 960px;
+    height: 540px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 18px 0;
+  }
+  .book {
+    position: relative;
+    width: 440px;
+    height: 520px;
+    transform-style: preserve-3d;
+    transition: transform 0.65s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+  .book.opened { transform: translateX(220px); }
+  .book.closed-end { transform: translateX(440px); }
+
+  .sheet {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1);
+    cursor: pointer;
+  }
+  .sheet.flipped { transform: rotateY(-180deg); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 3px 12px 12px 3px;
+    padding: 28px 28px 36px;
+    overflow-y: auto;
+    box-shadow: inset 12px 0 24px rgba(0,0,0,0.08), 0 12px 28px rgba(0,0,0,0.42);
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--paper-edge);
+  }
+  .face.back {
+    transform: rotateY(180deg);
+    border-radius: 12px 3px 3px 12px;
+    box-shadow: inset -12px 0 24px rgba(0,0,0,0.08), 0 12px 28px rgba(0,0,0,0.42);
+  }
+
+  /* Cover Styling */
+  .face.cover-front {
+    background: linear-gradient(145deg, #0d3b4c 0%, #07222d 100%);
+    color: #fff;
+    border: 2px solid var(--gold);
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: inset 16px 0 26px rgba(0,0,0,0.45), 0 18px 40px rgba(0,0,0,0.6);
+  }
+  .cover-badge {
+    font-family: 'Segoe UI', sans-serif; font-size: 0.72rem; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold); border-bottom: 1px solid rgba(212,163,89,0.4);
+    padding-bottom: 8px;
+  }
+  .cover-title { font-size: 1.75rem; line-height: 1.25; color: #fff; margin: 18px 0 10px; }
+  .cover-sub { font-family: 'Segoe UI', sans-serif; font-size: 0.9rem; color: #cbd5e1; line-height: 1.5; }
+  .cover-meta {
+    font-family: 'Segoe UI', sans-serif; font-size: 0.8rem; color: #e2e8f0;
+    background: rgba(255,255,255,0.06); padding: 12px; border-radius: 8px; border-left: 3px solid var(--gold);
+  }
+
+  .face.cover-back {
+    background: linear-gradient(145deg, #07222d 0%, #0d3b4c 100%);
+    color: #e2e8f0; border: 2px solid var(--gold);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+
+  /* Page Content */
+  .pg-hdr {
+    font-family: 'Segoe UI', sans-serif; font-size: 0.72rem; text-transform: uppercase;
+    letter-spacing: 1.2px; color: #0f4c5c; font-weight: 700; border-bottom: 1.5px solid #cbd5e1;
+    padding-bottom: 5px; margin-bottom: 12px; display: flex; justify-content: space-between;
+  }
+  .face h2 { font-size: 1.18rem; color: #0f4c5c; margin-bottom: 10px; line-height: 1.3; }
+  .face p { font-size: 0.88rem; line-height: 1.55; margin-bottom: 10px; text-align: justify; }
+  .face ul { padding-left: 18px; margin-bottom: 10px; font-size: 0.85rem; line-height: 1.5; }
+  .face li { margin-bottom: 5px; }
+  .callout {
+    background: #edf6f7; border-left: 3.5px solid #0f4c5c;
+    padding: 9px 11px; border-radius: 4px; font-size: 0.83rem; margin: 10px 0;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  .callout.warn { background: #fdf2f2; border-left-color: #c81e1e; color: #7f1d1d; }
+  table.mini { width: 100%; border-collapse: collapse; font-family: 'Segoe UI', sans-serif; font-size: 0.77rem; margin: 8px 0; }
+  table.mini th { background: #0f4c5c; color: #fff; padding: 5px 6px; text-align: left; }
+  table.mini td { border: 1px solid #cbd5e1; padding: 5px 6px; }
+  table.mini td.r { text-align: right; }
+
+  /* Controls */
+  .controls {
+    display: flex; align-items: center; gap: 14px; font-family: 'Segoe UI', sans-serif;
+  }
+  .btn {
+    background: #0f4c5c; color: #fff; border: 1px solid #2b7a8c;
+    padding: 9px 18px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; transition: 0.2s;
+  }
+  .btn:hover:not(:disabled) { background: #146c80; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .page-ind { font-size: 0.86rem; color: #cbd5e1; min-width: 140px; text-align: center; }
+
+  @media (max-width: 940px) {
+    .book { width: 340px; height: 470px; }
+    .book.opened { transform: translateX(170px); }
+    .book.closed-end { transform: translateX(340px); }
+    .stage { height: 490px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>Living Book 3D &mdash; Audit Saldo Piutang Usaha (Arens Bab 16)</h1>
+    <span>PT Cakrawala Medika Distribusi &bull; Klik halaman atau gunakan tombol Panah Kiri/Kanan</span>
+  </div>
+  <select class="toc-select" id="toc" onchange="jumpTo(parseInt(this.value))">
+    <option value="0">Sampul Depan</option>
+    <option value="1">Hal 1–2: Metodologi &amp; Audit Risk Model</option>
+    <option value="2">Hal 3–4: Prosedur Analitis &amp; 8 Tujuan Saldo</option>
+    <option value="3">Hal 5–6: Konfirmasi Eksternal (SA 505) &amp; Prosedur Alternatif</option>
+    <option value="4">Hal 7–8: Aging Schedule, CKPN (PSAK 109) &amp; Rekap AJE</option>
+    <option value="5">Sampul Belakang: Kesimpulan &amp; Dampak Opini</option>
+  </select>
+</div>
+
+<div class="stage">
+  <div class="book" id="book">
+    <!-- SHEET 1: Cover Front / Page 1 -->
+    <div class="sheet" id="s1" style="z-index:5" onclick="handleSheetClick(1)">
+      <div class="face cover-front">
+        <div class="cover-badge">PENGAUDITAN &amp; ASURANS 2 &bull; CHAPTER 16</div>
+        <div>
+          <div class="cover-title">Audit Saldo Piutang Usaha &amp; Penyelesaian Siklus Penjualan</div>
+          <div class="cover-sub">Panduan Visual Interaktif Berbasis Arens et al. (Edisi ke-18, Bab 16), SA 505, &amp; PSAK 109</div>
+        </div>
+        <div class="cover-meta">
+          <strong>Entitas Studi Kasus:</strong> PT Cakrawala Medika Distribusi (Semarang)<br>
+          <strong>Tahun Buku:</strong> 31 Desember 2025<br>
+          <strong>Penyusun:</strong> Muhammad Salman Al Farisi Putra Khotib<br>
+          <strong>Program Studi:</strong> S1 Akuntansi FEB UNDIP
+        </div>
+      </div>
+      <div class="face back">
+        <div class="pg-hdr"><span>BAB 16 &bull; METODOLOGI</span><span>Halaman 1</span></div>
+        <h2>1. Metodologi Perancangan Pengujian Rinci Saldo</h2>
+        <p>Audit atas saldo Piutang Usaha pada <strong>PT Cakrawala Medika Distribusi</strong> (saldo bruto unaudited <strong>Rp 48,20 Miliar</strong> per 31 Des 2025) dirancang melalui tiga fase berurutan sesuai kerangka Arens Bab 16:</p>
+        <ul>
+          <li><strong>Fase I — Identifikasi Risiko &amp; Materialitas:</strong> Menetapkan <em>Performance Materiality</em> sebesar Rp 75.000.000 (5% Laba Sebelum Pajak) serta mengidentifikasi risiko bawaan tinggi (IR = 80%) akibat transaksi B2B rumah sakit bernilai besar.</li>
+          <li><strong>Fase II — Penilaian Pengendalian (Bab 14–15):</strong> Hasil <em>Attributes Sampling</em> (n=60) menunjukkan 3 dari 5 atribut memiliki CUER &gt; TER, sehingga <strong>Control Risk (CR) ditetapkan TINGGI (100%)</strong>.</li>
+          <li><strong>Fase III — Perancangan Uji Analitis &amp; Rinci Saldo:</strong> Menentukan prosedur analitis substantif, konfirmasi positif, dan pengujian CKPN untuk menekan risiko deteksi.</li>
+        </ul>
+        <div class="callout"><strong>Benang Merah Audit:</strong> Kegagalan pengendalian harga dan cutoff di Bab 14–15 langsung memaksa perluasan bukti saldo akhir di Bab 16.</div>
+      </div>
+    </div>
+
+    <!-- SHEET 2: Page 2 / Page 3 -->
+    <div class="sheet" id="s2" style="z-index:4" onclick="handleSheetClick(2)">
+      <div class="face front">
+        <div class="pg-hdr"><span>MODEL RISIKO AUDIT</span><span>Halaman 2</span></div>
+        <h2>2. Kalkulasi Planned Detection Risk (PDR)</h2>
+        <p>Menggunakan Audit Risk Model (<code>PDR = AAR / (IR &times; CR)</code>), profil risiko saldo piutang PT Cakrawala Medika Distribusi adalah:</p>
+        <table class="mini">
+          <tr><th>Komponen Risiko</th><th>Penilaian</th><th>Dasar Pertimbangan</th></tr>
+          <tr><td>Acceptable Audit Risk (AAR)</td><td class="r">5%</td><td>Pengguna laporan keuangan luas (bank kreditur &amp; pemegang saham).</td></tr>
+          <tr><td>Inherent Risk (IR)</td><td class="r">80%</td><td>Risiko cutoff akhir tahun &amp; estimasi ECL piutang rumah sakit.</td></tr>
+          <tr><td>Control Risk (CR)</td><td class="r">100%</td><td>3 dari 5 atribut pengendalian gagal pada Bab 15 (CUER &gt; TER).</td></tr>
+          <tr><td><strong>Planned Detection Risk (PDR)</strong></td><td class="r"><strong>6,25%</strong></td><td><strong>Sangat Rendah &rarr; Bukti Substantif Harus Sangat Luas.</strong></td></tr>
+        </table>
+        <div class="callout warn"><strong>Konsekuensi PDR 6,25%:</strong> Auditor tidak boleh mengandalkan pengujian interim. Konfirmasi positif wajib dilaksanakan per tanggal neraca 31 Desember 2025 dengan cakupan nilai besar.</div>
+      </div>
+      <div class="face back">
+        <div class="pg-hdr"><span>PROSEDUR ANALITIS</span><span>Halaman 3</span></div>
+        <h2>3. Prosedur Analitis Substantif Piutang</h2>
+        <p>Sebelum melakukan pengujian rinci, auditor membandingkan rasio piutang FY 2025 terhadap tahun sebelumnya dan kebijakan kredit perusahaan (<em>Net 30</em>):</p>
+        <table class="mini">
+          <tr><th>Indikator Analitis</th><th>FY 2025</th><th>Benchmark</th></tr>
+          <tr><td>Penjualan Kredit Neto</td><td class="r">Rp 385,00 M</td><td>+12,4% YoY</td></tr>
+          <tr><td>Piutang Rata-rata (2024–2025)</td><td class="r">Rp 44,80 M</td><td>2024: Rp 41,4 M</td></tr>
+          <tr><td>AR Turnover</td><td class="r">8,59 kali</td><td>Target: 12,0x</td></tr>
+          <tr><td>Days Sales Outstanding (DSO)</td><td class="r">42,5 hari</td><td>Termin: 30 hari</td></tr>
+          <tr><td>CKPN % dari Piutang Bruto</td><td class="r">3,84% (Klien)</td><td>Audit ECL: 5,31%</td></tr>
+        </table>
+        <p><strong>Sinyal Risiko:</strong> DSO yang melambat hingga 42,5 hari disertai rasio CKPN klien yang terlalu rendah (3,84%) memberi indikasi kuat adanya potensi piutang macet yang belum dicadangkan memadai.</p>
+      </div>
+    </div>
+
+    <!-- SHEET 3: Page 4 / Page 5 -->
+    <div class="sheet" id="s3" style="z-index:3" onclick="handleSheetClick(3)">
+      <div class="face front">
+        <div class="pg-hdr"><span>8 TUJUAN AUDIT SALDO</span><span>Halaman 4</span></div>
+        <h2>4. Delapan Tujuan Audit Rinci Saldo Piutang</h2>
+        <ul>
+          <li><strong>1. Detail Tie-In:</strong> Footing Aged Trial Balance Rp 48,20 M cocok ke Buku Besar 1102.</li>
+          <li><strong>2. Existence:</strong> Konfirmasi positif 35 akun utama &amp; verifikasi bukti pengiriman.</li>
+          <li><strong>3. Completeness:</strong> Tracing Surat Jalan akhir tahun ke buku pembantu piutang.</li>
+          <li><strong>4. Accuracy:</strong> Rekonsiliasi selisih harga &amp; retur (AJE-01 &amp; AJE-02).</li>
+          <li><strong>5. Classification:</strong> Verifikasi pemisahan pihak ketiga vs pihak berelasi.</li>
+          <li><strong>6. Cutoff:</strong> Uji 100% pengiriman H-7 s.d. H+7 tanggal neraca (AJE-04).</li>
+          <li><strong>7. Realizable Value:</strong> Hitung ulang matriks ECL/CKPN (AJE-05).</li>
+          <li><strong>8. Rights &amp; Disclosure:</strong> Ungkap fidusia piutang Rp 15 M pada CaLK.</li>
+        </ul>
+      </div>
+      <div class="face back">
+        <div class="pg-hdr"><span>KONFIRMASI EKSTERNAL (SA 505)</span><span>Halaman 5</span></div>
+        <h2>5. Strategi Konfirmasi Piutang Usaha</h2>
+        <p>Sesuai SA 505, konfirmasi eksternal merupakan bukti paling andal untuk asersi <em>Existence</em> dan <em>Accuracy</em>. Auditor memilih <strong>35 Konfirmasi Positif</strong> (mencakup 74% dari Rp 48,20 Miliar) dengan kendali penuh atas pengiriman dan penerimaan balasan langsung ke alamat KAP.</p>
+        <table class="mini">
+          <tr><th>Status Balasan</th><th>Jml Akun</th><th>Tindak Lanjut Audit</th></tr>
+          <tr><td>Cocok (Agreed)</td><td class="r">29 Akun</td><td>Saldo terverifikasi tanpa selisih.</td></tr>
+          <tr><td>Selisih (Exception)</td><td class="r">3 Akun</td><td>Investigasi: terkonfirmasi AJE-01, AJE-02, AJE-04.</td></tr>
+          <tr><td>Tidak Membalas</td><td class="r">3 Akun</td><td>Kirim <em>second request</em> &rarr; Prosedur Alternatif.</td></tr>
+        </table>
+        <div class="callout">Konfirmasi Negatif tidak digunakan karena Control Risk tinggi dan nilai masing-masing faktur rumah sakit bersifat material.</div>
+      </div>
+    </div>
+
+    <!-- SHEET 4: Page 6 / Page 7 -->
+    <div class="sheet" id="s4" style="z-index:2" onclick="handleSheetClick(4)">
+      <div class="face front">
+        <div class="pg-hdr"><span>PROSEDUR ALTERNATIF</span><span>Halaman 6</span></div>
+        <h2>6. Penanganan Non-Responden &amp; Selisih Konfirmasi</h2>
+        <p>Terhadap 3 rumah sakit yang tidak membalas konfirmasi positif hingga batas waktu pengiriman kedua, auditor <strong>dilarang mengganti sampel</strong> dan wajib menjalankan prosedur alternatif:</p>
+        <ul>
+          <li><strong>Subsequent Cash Receipts:</strong> Memeriksa rekening koran Januari 2026 dan <em>remittance advice</em>. Ketiga akun tersebut terbukti melunasi tagihan penuh pada minggu kedua Januari 2026.</li>
+          <li><strong>Vouching Dokumen Pengiriman:</strong> Memeriksa duplikat Faktur (<code>INV-CMD</code>) dan Surat Jalan bertanda tangan penerima (<code>SJ-CMD</code>) apabila kas belum diterima.</li>
+        </ul>
+        <p><strong>Evaluasi Selisih (3 Akun):</strong> Seluruh selisih bukan disebabkan <em>timing difference</em> (kas dalam perjalanan), melainkan kesalahan klien: salah harga Rp 39,96 jt, retur belum dicatat Rp 26,64 jt, dan pengiriman 2 Jan 2026 sebesar Rp 239,76 jt.</p>
+      </div>
+      <div class="face back">
+        <div class="pg-hdr"><span>AGING &amp; CKPN (PSAK 109)</span><span>Halaman 7</span></div>
+        <h2>7. Evaluasi Nilai Realisasi Neto (ECL)</h2>
+        <p>Berdasarkan pengujian umur piutang per 31 Desember 2025, berikut perhitungan ulang CKPN berbasis matriks <em>Expected Credit Loss</em> (PSAK 109):</p>
+        <table class="mini">
+          <tr><th>Umur Piutang</th><th class="r">Saldo (Rp M)</th><th class="r">ECL</th><th class="r">CKPN Audit</th></tr>
+          <tr><td>0–30 Hari</td><td class="r">28,92</td><td class="r">1%</td><td class="r">289,20 Jt</td></tr>
+          <tr><td>31–60 Hari</td><td class="r">10,60</td><td class="r">3%</td><td class="r">318,12 Jt</td></tr>
+          <tr><td>61–90 Hari</td><td class="r">4,82</td><td class="r">10%</td><td class="r">482,00 Jt</td></tr>
+          <tr><td>91–120 Hari</td><td class="r">2,41</td><td class="r">25%</td><td class="r">602,50 Jt</td></tr>
+          <tr><td>&gt; 120 Hari</td><td class="r">1,45</td><td class="r">60%</td><td class="r">867,60 Jt</td></tr>
+          <tr><td><strong>Total Audit</strong></td><td class="r"><strong>48,20</strong></td><td class="r"><strong>5,31%</strong></td><td class="r"><strong>2.559,42 Jt</strong></td></tr>
+        </table>
+        <div class="callout warn"><strong>AJE-05 (Material):</strong> CKPN Klien Rp 1.850,00 Jt &rarr; kurang saji <strong>Rp 709.420.000</strong>. Wajib dibukukan Dr. Beban Kerugian Piutang / Cr. CKPN Piutang Usaha.</div>
+      </div>
+    </div>
+
+    <!-- SHEET 5: Page 8 / Cover Back -->
+    <div class="sheet" id="s5" style="z-index:1" onclick="handleSheetClick(5)">
+      <div class="face front">
+        <div class="pg-hdr"><span>REKAPITULASI AJE &amp; SALDO FINAL</span><span>Halaman 8</span></div>
+        <h2>8. Ikhtisar Koreksi Saldo Piutang (Bab 14 &amp; 16)</h2>
+        <table class="mini">
+          <tr><th>Komponen Saldo Piutang</th><th class="r">Nominal (Rp)</th></tr>
+          <tr><td>Piutang Usaha Bruto (Unaudited)</td><td class="r">48.200.000.000</td></tr>
+          <tr><td>Koreksi AJE-01 (Salah Harga — Solo)</td><td class="r">(39.960.000)</td></tr>
+          <tr><td>Koreksi AJE-02 (Retur — Magelang)</td><td class="r">(26.640.000)</td></tr>
+          <tr><td>Koreksi AJE-04 (Cutoff 2 Jan — Smg)</td><td class="r">(239.760.000)</td></tr>
+          <tr><td><strong>Piutang Usaha Bruto (Audited)</strong></td><td class="r"><strong>47.893.640.000</strong></td></tr>
+          <tr><td>CKPN Piutang Usaha (Audited + AJE-05)</td><td class="r">(2.559.420.000)</td></tr>
+          <tr><td><strong>PIUTANG USAHA NETO (AUDITED)</strong></td><td class="r"><strong>45.334.220.000</strong></td></tr>
+        </table>
+        <p style="margin-top:8px;">Seluruh koreksi bersifat material (melebihi <em>Performance Materiality</em> Rp 75 Juta) dan telah dikomunikasikan kepada manajemen untuk penyesuaian pembukuan final.</p>
+      </div>
+      <div class="face cover-back">
+        <div class="cover-badge">PENUTUP &bull; DAMPAK OPINI AUDIT</div>
+        <div>
+          <h2 style="color:#d4a359;font-size:1.35rem;margin-bottom:12px;">Kesimpulan Pemeriksaan Bab 16</h2>
+          <p style="color:#e2e8f0;font-size:0.9rem;">Dengan diterimanya seluruh usulan jurnal penyesuaian (AJE-01 s.d. AJE-05) serta pengungkapan jaminan fidusia piutang Rp 15 Miliar pada CaLK, saldo Piutang Usaha Neto PT Cakrawala Medika Distribusi sebesar <strong>Rp 45.334.220.000</strong> per 31 Desember 2025 disajikan secara wajar sesuai SAK di Indonesia.</p>
+          <p style="color:#cbd5e1;font-size:0.85rem;margin-top:10px;">Langkah selanjutnya pada <strong>Chapter 17</strong>: Audit Sampling untuk Pengujian Rinci Saldo (<em>Monetary Unit Sampling / MUS</em>) dan Arsitektur Dashboard Audit.</p>
+        </div>
+        <div class="cover-meta">
+          <strong>Living Book 3D &mdash; CMD-C16-03</strong><br>
+          Muhammad Salman Al Farisi Putra Khotib &bull; S1 Akuntansi FEB UNDIP
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="btn-prev" onclick="prevPage()">&larr; Sebelumnya</button>
+  <div class="page-ind" id="page-ind">Sampul Depan (0 / 5)</div>
+  <button class="btn" id="btn-next" onclick="nextPage()">Berikutnya &rarr;</button>
+  <button class="btn" onclick="toggleBookAudio(this)">&#128266; Suara Kertas: ON</button>
+</div>
+
+<script>
+let current = 0;
+const total = 5;
+const book = document.getElementById('book');
+const toc = document.getElementById('toc');
+const labels = [
+  "Sampul Depan (0/5)",
+  "Halaman 1–2 (1/5)",
+  "Halaman 3–4 (2/5)",
+  "Halaman 5–6 (3/5)",
+  "Halaman 7–8 (4/5)",
+  "Sampul Belakang (5/5)"
+];
+
+function renderBook() {
+  book.classList.remove('opened', 'closed-end');
+  if (current === total) book.classList.add('closed-end');
+  else if (current > 0) book.classList.add('opened');
+
+  for (let i = 1; i <= total; i++) {
+    const sheet = document.getElementById('s' + i);
+    if (i <= current) {
+      sheet.classList.add('flipped');
+      sheet.style.zIndex = i;
+    } else {
+      sheet.classList.remove('flipped');
+      sheet.style.zIndex = total - i + 1;
+    }
+  }
+  document.getElementById('page-ind').innerText = labels[current];
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === total;
+  toc.value = current;
+}
+
+
+let _ac=null, _snd=true;
+function playFlip(){
+  if(!_snd) return;
+  try{
+    if(!_ac) _ac=new (window.AudioContext||window.webkitAudioContext)();
+    const buf=_ac.createBuffer(1,_ac.sampleRate*0.14,_ac.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*0.28))*0.18;
+    const src=_ac.createBufferSource(), flt=_ac.createBiquadFilter();
+    flt.type='bandpass'; flt.frequency.value=1600; flt.Q.value=0.9;
+    src.buffer=buf; src.connect(flt); flt.connect(_ac.destination); src.start();
+  }catch(e){}
+}
+function toggleBookAudio(btn){ _snd=!_snd; btn.innerHTML=_snd?'&#128266; Suara Kertas: ON':'&#128263; Suara Kertas: OFF'; }
+
+function nextPage() { if (current < total) { current++; playFlip(); renderBook(); } }
+function prevPage() { if (current > 0) { current--; playFlip(); renderBook(); } }
+function jumpTo(target) { current = Math.max(0, Math.min(total, target)); renderBook(); }
+function handleSheetClick(idx) {
+  if (idx > current) nextPage();
+  else prevPage();
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') nextPage();
+  if (e.key === 'ArrowLeft') prevPage();
+});
+renderBook();
+</script>
+</body>
+</html>

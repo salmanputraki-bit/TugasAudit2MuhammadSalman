@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anatomi Praktik Auditing Terpadu — PT Cakrawala Medika Distribusi (Bab 14–18)</title>
+<style>
+  :root {
+    --bg: #0b0f19; --panel: #131a2a; --panel2: #1b253b; --border: #2a3958;
+    --gold: #f59e0b; --teal: #14b8a6; --rose: #f43f5e; --sky: #38bdf8; --emerald: #10b981;
+    --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
+  header { padding: 20px 28px; background: #0f1524; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  header h1 { font-size: 1.25rem; color: #fff; }
+  header p { font-size: 0.82rem; color: var(--muted); }
+  main { max-width: 1320px; margin: 0 auto; padding: 24px 28px 48px; }
+
+  .timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .stage-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 15px; cursor: pointer; transition: 0.2s; position: relative;
+  }
+  .stage-card:hover { border-color: var(--sky); transform: translateY(-2px); }
+  .stage-card.active { border-color: var(--gold); background: var(--panel2); box-shadow: 0 0 18px rgba(245,158,11,0.18); }
+  .stage-num { font-size: 0.72rem; font-weight: 800; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; }
+  .stage-title { font-size: 0.98rem; font-weight: 700; color: #fff; margin: 4px 0; }
+  .stage-sub { font-size: 0.78rem; color: var(--muted); }
+
+  .grid2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; margin-bottom: 22px; }
+  @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .card h2 { font-size: 1.08rem; margin-bottom: 8px; color: #fff; }
+  .box { background: var(--panel2); border-left: 4px solid var(--teal); padding: 12px 14px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; }
+  .box.warn { border-left-color: var(--rose); background: rgba(244,63,94,0.09); }
+  ul { padding-left: 18px; font-size: 0.88rem; color: #dbeafe; margin: 8px 0; }
+  li { margin-bottom: 5px; }
+
+  /* Interactive Opinion Simulator */
+  .chk-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; font-size: 0.86rem; }
+  .chk-row input { width: 18px; height: 18px; accent-color: var(--emerald); cursor: pointer; }
+  .opinion-box { padding: 16px; border-radius: 10px; text-align: center; font-weight: 700; margin-top: 12px; }
+  .op-wtp { background: rgba(16,185,129,0.18); border: 1px solid var(--emerald); color: #a7f3d0; }
+  .op-wdp { background: rgba(245,158,11,0.18); border: 1px solid var(--gold); color: #fde68a; }
+  .op-tw { background: rgba(244,63,94,0.18); border: 1px solid var(--rose); color: #fecdd3; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 10px; }
+  th, td { padding: 9px 11px; border: 1px solid var(--border); text-align: left; }
+  th { background: #18233d; color: #fcd34d; }
+  td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+  footer { text-align: center; padding: 18px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Anatomi Praktik Auditing Terpadu (Capstone Bab 14–18)</h1>
+    <p>PT Cakrawala Medika Distribusi (FY 2025) &bull; Sintesis Kertas Kerja, Sampling, Konfirmasi, Diorama 3D &amp; Simulator Opini Audit &bull; Muhammad Salman Al Farisi Putra Khotib</p>
+  </div>
+  <div style="font-size:0.78rem;color:#fde68a;background:#1b253b;padding:6px 12px;border-radius:8px;border:1px solid var(--gold);">
+    Indeks Capstone: <strong>CMD-C18-02</strong>
+  </div>
+</header>
+
+<main>
+  <div class="timeline" id="timeline"></div>
+
+  <div class="grid2">
+    <div class="card" id="stage-detail"></div>
+
+    <div class="card">
+      <h2>Simulator Penerbitan Opini Auditor Independen (SA 700 / 705)</h2>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">Centang item yang disetujui &amp; dibukukan oleh manajemen PT Cakrawala Medika Distribusi untuk melihat dampaknya terhadap Opini Audit Final:</p>
+      <div class="chk-row"><label for="c1">AJE-01: Koreksi Salah Harga Faktur (Rp 39,96 Jt)</label><input type="checkbox" id="c1" checked onchange="evalOpinion()"></div>
+      <div class="chk-row"><label for="c2">AJE-02: Pencatatan Retur Belum Tercatat (Rp 26,64 Jt)</label><input type="checkbox" id="c2" checked onchange="evalOpinion()"></div>
+      <div class="chk-row"><label for="c3">AJE-03: Reklasifikasi Pendapatan Jasa (Rp 45,00 Jt)</label><input type="checkbox" id="c3" checked onchange="evalOpinion()"></div>
+      <div class="chk-row"><label for="c4">AJE-04: Eliminasi Cutoff Pengiriman 2 Jan 2026 (Rp 239,76 Jt)</label><input type="checkbox" id="c4" checked onchange="evalOpinion()"></div>
+      <div class="chk-row"><label for="c5">AJE-05: Tambahan CKPN / ECL PSAK 109 (Rp 709,42 Jt)</label><input type="checkbox" id="c5" checked onchange="evalOpinion()"></div>
+      <div class="chk-row"><label for="c6">Pengungkapan Fidusia Piutang Rp 15 Miliar pada CaLK</label><input type="checkbox" id="c6" checked onchange="evalOpinion()"></div>
+      <div class="opinion-box op-wtp" id="op-out"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Rekapitulasi Lengkap Seluruh Jurnal Penyesuaian Audit (AJE-01 s.d. AJE-05)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Kode AJE</th><th>Bab Sumber</th><th>Asersi Terdampak</th><th>Uraian Ringkas Temuan</th>
+          <th class="r">Dampak Piutang Neto (Rp)</th><th class="r">Dampak Laba Sebelum Pajak (Rp)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>AJE-01</strong></td><td>Bab 14 &amp; 17</td><td>Accuracy</td><td>Salah input harga Infusion Pump Rp 5,4jt vs Rp 4,5jt (RS Permata Kasih Solo)</td><td class="r">(39.960.000)</td><td class="r">(36.000.000)</td></tr>
+        <tr><td><strong>AJE-02</strong></td><td>Bab 14 &amp; 17</td><td>Completeness</td><td>Retur 20 box Rapid Test (RPR-CMD-2512-004) belum diterbitkan Memo Kredit</td><td class="r">(26.640.000)</td><td class="r">(7.200.000)</td></tr>
+        <tr><td><strong>AJE-03</strong></td><td>Bab 14</td><td>Classification</td><td>Reklasifikasi Jasa Kalibrasi Radiologi dari 4101 ke 4103 (Netral thd Laba)</td><td class="r">0</td><td class="r">0</td></tr>
+        <tr><td><strong>AJE-04</strong></td><td>Bab 14, 16, 17</td><td>Cutoff &amp; Occurrence</td><td>Eliminasi penjualan 12 unit Defibrillator dikirim 2 Jan 2026 (SJ-CMD-2601-001)</td><td class="r">(239.760.000)</td><td class="r">(64.800.000)</td></tr>
+        <tr><td><strong>AJE-05</strong></td><td>Bab 16</td><td>Realizable Value</td><td>Penambahan penyisihan CKPN/ECL sesuai Aging Schedule &amp; PSAK 109</td><td class="r">(709.420.000)</td><td class="r">(709.420.000)</td></tr>
+        <tr style="background:#18233d;font-weight:700;">
+          <td colspan="4">TOTAL DAMPAK KOREKSI AUDIT GABUNGAN (PERFORMANCE MATERIALITY = Rp 75.000.000)</td>
+          <td class="r" style="color:#fda4af;">(1.015.780.000)</td>
+          <td class="r" style="color:#fda4af;">(817.420.000)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<footer>
+  Anatomi Praktik Auditing Terpadu (CMD-C18-02) &bull; PT Cakrawala Medika Distribusi &bull; Muhammad Salman Al Farisi Putra Khotib (S1 Akuntansi FEB UNDIP)
+</footer>
+
+<script>
+const stages = [
+  {
+    num: "TAHAP 1 • BAB 14", title: "Pemahaman Siklus & KKA Transaksi", sub: "ToC, SToT & 4 Temuan AJE",
+    detail: "Memetakan perbedaan Siklus Akuntansi vs Siklus Audit serta 8 fungsi bisnis PT Cakrawala Medika Distribusi. Pengujian 10 transaksi sampel Desember 2025 (DPP Rp 1,522 M) menggunakan Vouching, Tracing, Recalculation, dan Cutoff Test menghasilkan AJE-01 s.d. AJE-04 (total overstatement pendapatan neto sampel Rp 276 Jt).",
+    bullets: ["Indeks Berkas: CMD-C14-01 s.d. CMD-C14-04 (Docs, Excel 5 Tab, Word).", "Menemukan kelemahan kontrol harga di MedERP dan celah cutoff pengiriman akhir tahun."]
+  },
+  {
+    num: "TAHAP 2 • BAB 15", title: "Attributes Sampling (ToC/SToT)", sub: "n = 60 | ARACR 5% | CR Tinggi",
+    detail: "Menerapkan 14 Langkah Audit Sampling Arens pada populasi 2.400 faktur (Rp 385 Miliar) dengan Systematic Selection (k=40, start=#17). Evaluasi CUER eksak pada ARACR 5% menunjukkan 3 dari 5 atribut gagal (A1=7,66%, A3=10,12%, A4=7,66% > TER 5%–6%).",
+    bullets: ["Indeks Berkas: CMD-C15-01 s.d. CMD-C15-03 (Panduan, Laporan, Workbook 60 Sampel).", "Keputusan: Control Risk dinaikkan ke TINGGI (100%) sehingga PDR turun menjadi 6,25%."]
+  },
+  {
+    num: "TAHAP 3 • BAB 16", title: "Pengujian Saldo, SA 505 & CKPN", sub: "35 Konfirmasi + AJE-05 Rp 709 Jt",
+    detail: "Menanggapi PDR 6,25%, auditor melaksanakan Prosedur Analitis (AR Turnover 8,59x; DSO 42,5 hari), mengirimkan 35 Konfirmasi Positif (74% nilai piutang), melakukan prosedur alternatif bagi 3 non-responden, serta menghitung ulang matriks ECL PSAK 109 (AJE-05 CKPN kurang saji Rp 709,42 Jt).",
+    bullets: ["Indeks Berkas: CMD-C16-01 s.d. CMD-C16-03 (DOCX, Anatomi Interaktif HTML, Living Book 3D).", "Mengidentifikasi kewajiban pengungkapan jaminan fidusia piutang Rp 15 M pada CaLK."]
+  },
+  {
+    num: "TAHAP 4 • BAB 17", title: "Monetary Unit Sampling (MUS)", sub: "n = 72 | UMB Rp 3,75 M > TM",
+    detail: "Merancang pengujian rinci saldo berbasis MUS (BV Rp 48,20 M, TM Rp 2,41 M, ARIA 5%, n=72, J=Rp 669,44 Jt). Tiga temuan dengan tainting 100%, 40%, dan 16,67% menghasilkan Upper Misstatement Bound (UMB) Rp 3.752.682.407 (> TM Rp 2,41 M) → Populasi DITOLAK sebelum koreksi.",
+    bullets: ["Indeks Berkas: CMD-C17-01 s.d. CMD-C17-05 (Profil, KKA MUS, Diagram, Dashboard Simulator, Book 3D).", "Mewajibkan manajemen membukukan seluruh AJE dan menguji 100% cutoff minggu akhir Desember."]
+  },
+  {
+    num: "TAHAP 5 • BAB 18", title: "Diorama 3D & Penyelesaian Audit", sub: "Visualisasi, Management Letter & Opini",
+    detail: "Mensintesiskan seluruh siklus bisnis dan titik rawan pengendalian PT Cakrawala Medika Distribusi ke dalam Diorama 3D Isometrik interaktif, Anatomi Praktik Auditing, Management Letter (4 rekomendasi perbaikan ERP & SOP), serta penerbitan Opini Auditor Independen.",
+    bullets: ["Indeks Berkas: CMD-C18-01 s.d. CMD-C18-04 (Diorama 3D, Anatomi Terpadu, Laporan DOCX & TXT).", "Saldo Piutang Usaha Neto Final (Audited): Rp 45.334.220.000."]
+  }
+];
+
+function renderTimeline(activeIdx) {
+  document.getElementById('timeline').innerHTML = stages.map((s, i) => `
+    <div class="stage-card ${i === activeIdx ? 'active' : ''}" onclick="renderTimeline(${i})">
+      <div class="stage-num">${s.num}</div>
+      <div class="stage-title">${s.title}</div>
+      <div class="stage-sub">${s.sub}</div>
+    </div>
+  `).join('');
+  const s = stages[activeIdx];
+  document.getElementById('stage-detail').innerHTML = `
+    <span style="font-size:0.74rem;font-weight:800;color:#fcd34d;letter-spacing:1px;">${s.num}</span>
+    <h2 style="margin-top:4px;">${s.title}</h2>
+    <div class="box">${s.detail}</div>
+    <ul>${s.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+  `;
+}
+
+function evalOpinion() {
+  const c1 = document.getElementById('c1').checked;
+  const c2 = document.getElementById('c2').checked;
+  const c3 = document.getElementById('c3').checked;
+  const c4 = document.getElementById('c4').checked;
+  const c5 = document.getElementById('c5').checked;
+  const c6 = document.getElementById('c6').checked;
+
+  let unadj = 0;
+  if (!c1) unadj += 39960000;
+  if (!c2) unadj += 26640000;
+  if (!c4) unadj += 239760000;
+  if (!c5) unadj += 709420000;
+
+  const out = document.getElementById('op-out');
+  if (unadj === 0 && c3 && c6) {
+    out.className = 'opinion-box op-wtp';
+    out.innerHTML = 'OPINI: WAJAR TANPA PENGECUALIAN (WTP / UNMODIFIED)<br><span style="font-size:0.8rem;font-weight:400;">Seluruh salah saji material (Rp 1,016 M) telah dikoreksi &amp; CaLK lengkap.</span>';
+  } else if (unadj >= 700000000 || (!c4 && !c5)) {
+    out.className = 'opinion-box op-tw';
+    out.innerHTML = 'OPINI: TIDAK WAJAR (ADVERSE OPINION — SA 705)<br><span style="font-size:0.8rem;font-weight:400;">Salah saji tidak dikoreksi Rp ' + unadj.toLocaleString('id-ID') + ' bersifat MATERIAL &amp; PERVASIF (jauh di atas PM Rp 75 Jt).</span>';
+  } else {
+    out.className = 'opinion-box op-wdp';
+    out.innerHTML = 'OPINI: WAJAR DENGAN PENGECUALIAN (WDP / QUALIFIED — SA 705)<br><span style="font-size:0.8rem;font-weight:400;">Terdapat salah saji material tidak dikoreksi Rp ' + unadj.toLocaleString('id-ID') + ' atau pengungkapan CaLK/reklasifikasi belum memadai.</span>';
+  }
+}
+
+renderTimeline(4);
+evalOpinion();
+</script>
+</body>
+</html>

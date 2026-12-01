@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anatomi Interaktif Audit Saldo Piutang — PT Cakrawala Medika Distribusi (Arens Bab 16)</title>
+<style>
+  :root {
+    --bg: #071318;
+    --panel: #0d2028;
+    --panel-2: #112a34;
+    --border: #1e4250;
+    --accent: #14b8a6;
+    --accent-soft: rgba(20, 184, 166, 0.16);
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --emerald: #10b981;
+    --text: #e6f4f6;
+    --muted: #93b4bf;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top right, #0e2c36 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(7, 19, 24, 0.9);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .brand h1 { font-size: 1.25rem; color: #fff; letter-spacing: 0.3px; }
+  .brand p { font-size: 0.82rem; color: var(--muted); }
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: #5eead4;
+    font-weight: 600;
+  }
+  .badge.warn { background: rgba(244, 63, 94, 0.16); border-color: var(--rose); color: #fda4af; }
+  nav.tabs {
+    display: flex;
+    gap: 8px;
+    padding: 14px 28px 0;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13, 32, 40, 0.55);
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: #fff; }
+  .tab-btn.active { color: #5eead4; border-bottom-color: var(--accent); }
+  main { max-width: 1360px; margin: 0 auto; padding: 24px 28px 48px; }
+  .section { display: none; animation: fadeIn 0.28s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .kpi-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .kpi-card .lbl { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-card .val { font-size: 1.4rem; font-weight: 700; color: #fff; margin: 4px 0; }
+  .kpi-card .sub { font-size: 0.78rem; color: #5eead4; }
+  .kpi-card.alert .sub { color: #fda4af; }
+
+  /* Anatomy Split Layout */
+  .anatomy-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .anatomy-grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .card h2 { font-size: 1.08rem; margin-bottom: 6px; color: #fff; }
+  .card .hint { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
+
+  /* Interactive SVG */
+  svg.anatomy-svg { width: 100%; height: auto; display: block; background: #09181f; border-radius: 10px; border: 1px solid var(--border); }
+  .node { cursor: pointer; transition: transform 0.18s ease, filter 0.18s ease; }
+  .node:hover rect { stroke: #5eead4; stroke-width: 2.5; filter: drop-shadow(0 0 8px rgba(20,184,166,0.45)); }
+  .node.selected rect { stroke: #f59e0b; stroke-width: 3; fill: #163b47; }
+
+  /* Inspector Panel */
+  .inspector-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: #5eead4; margin-bottom: 10px; }
+  .inspector-title { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 10px; }
+  .inspector-box {
+    background: var(--panel-2);
+    border-left: 4px solid var(--accent);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin: 12px 0;
+    font-size: 0.9rem;
+  }
+  .inspector-box.finding { border-left-color: var(--rose); background: rgba(244, 63, 94, 0.08); }
+  .inspector-list { padding-left: 18px; margin: 8px 0; font-size: 0.9rem; color: #d6eaee; }
+  .inspector-list li { margin-bottom: 6px; }
+
+  /* Simulator Controls */
+  .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 860px) { .sim-grid { grid-template-columns: 1fr; } }
+  .slider-group { margin-bottom: 16px; }
+  .slider-group label { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .pdr-gauge {
+    text-align: center;
+    padding: 24px;
+    background: var(--panel-2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .pdr-num { font-size: 2.6rem; font-weight: 800; color: #5eead4; }
+  .pdr-status { font-size: 0.95rem; font-weight: 700; margin-top: 6px; padding: 6px 12px; border-radius: 8px; display: inline-block; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+  th, td { padding: 10px 12px; border: 1px solid var(--border); text-align: left; }
+  th { background: #12313d; color: #5eead4; font-weight: 700; }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  input.ecl-input {
+    width: 72px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--accent);
+    background: #071318; color: #fff; text-align: right; font-weight: 700;
+  }
+
+  /* Quiz */
+  .quiz-q { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left; margin-top: 8px; padding: 10px 14px;
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; cursor: pointer; font-size: 0.88rem; transition: 0.15s;
+  }
+  .quiz-opt:hover { border-color: var(--accent); background: #143340; }
+  .quiz-opt.correct { background: rgba(16, 185, 129, 0.22); border-color: var(--emerald); color: #a7f3d0; }
+  .quiz-opt.wrong { background: rgba(244, 63, 94, 0.22); border-color: var(--rose); color: #fecdd3; }
+  .quiz-fb { margin-top: 8px; font-size: 0.85rem; color: var(--muted); }
+  footer { text-align: center; padding: 20px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Anatomi Interaktif: Audit Saldo Piutang Usaha (Arens Bab 16)</h1>
+    <p>Studi Kasus: PT Cakrawala Medika Distribusi (Semarang) &bull; Tahun Buku 31 Desember 2025 &bull; Oleh: Muhammad Salman Al Farisi Putra Khotib</p>
+  </div>
+  <div class="badge-row">
+    <span class="badge">SA 505 &bull; PSAK 109</span>
+    <span class="badge warn">Control Risk: TINGGI (Dari Bab 15)</span>
+    <span class="badge">PDR: 6,25%</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="openTab('tab-anatomy', this)">1. Peta Anatomi 8 Tujuan Saldo</button>
+  <button class="tab-btn" onclick="openTab('tab-risk', this)">2. Simulator Risiko &amp; Konfirmasi</button>
+  <button class="tab-btn" onclick="openTab('tab-aging', this)">3. Kalkulator Aging &amp; CKPN (ECL)</button>
+  <button class="tab-btn" onclick="openTab('tab-quiz', this)">4. Evaluasi Mandiri Auditor</button>
+</nav>
+
+<main>
+  <!-- KPI STRIP -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="lbl">Piutang Bruto Unaudited</div>
+      <div class="val">Rp 48,20 M</div>
+      <div class="sub">Setelah AJE Bab 14: Rp 47,89 M</div>
+    </div>
+    <div class="kpi-card">
+      <div class="lbl">AR Turnover / DSO</div>
+      <div class="val">8,59x / 42,5 Hr</div>
+      <div class="sub">Lebih lambat dari termin Net 30</div>
+    </div>
+    <div class="kpi-card alert">
+      <div class="lbl">CKPN Kurang Saji (AJE-05)</div>
+      <div class="val">Rp 709,42 Jt</div>
+      <div class="sub">Klien Rp 1,85 M vs Audit Rp 2,56 M</div>
+    </div>
+    <div class="kpi-card alert">
+      <div class="lbl">Strategi Konfirmasi (SA 505)</div>
+      <div class="val">35 Positif</div>
+      <div class="sub">Mencakup 74% total nilai piutang</div>
+    </div>
+  </div>
+
+  <!-- TAB 1: ANATOMY -->
+  <section id="tab-anatomy" class="section active">
+    <div class="anatomy-grid">
+      <div class="card">
+        <h2>Diagram Anatomi Ekosistem Pengujian Rinci Saldo Piutang</h2>
+        <p class="hint">Klik salah satu organ/simpul di bawah untuk membedah prosedur audit, referensi SA/PSAK, dan temuan spesifik PT Cakrawala Medika Distribusi.</p>
+        <svg class="anatomy-svg" viewBox="0 0 680 500" xmlns="http://www.w3.org/2000/svg">
+          <!-- Connecting Lines -->
+          <g stroke="#1e4250" stroke-width="2">
+            <line x1="340" y1="250" x2="130" y2="85"/>
+            <line x1="340" y1="250" x2="340" y2="65"/>
+            <line x1="340" y1="250" x2="550" y2="85"/>
+            <line x1="340" y1="250" x2="110" y2="250"/>
+            <line x1="340" y1="250" x2="570" y2="250"/>
+            <line x1="340" y1="250" x2="130" y2="415"/>
+            <line x1="340" y1="250" x2="340" y2="435"/>
+            <line x1="340" y1="250" x2="550" y2="415"/>
+          </g>
+          <!-- Core Node -->
+          <g class="node selected" id="node-core" onclick="inspectNode('core', this)">
+            <rect x="240" y="205" width="200" height="90" rx="16" fill="#0f4c5c" stroke="#14b8a6" stroke-width="2.5"/>
+            <text x="340" y="240" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">INTI SALDO PIUTANG</text>
+            <text x="340" y="260" text-anchor="middle" fill="#5eead4" font-size="11">Rp 48,20 Miliar (31/12/25)</text>
+            <text x="340" y="278" text-anchor="middle" fill="#cbd5e1" font-size="10">Metodologi Fase I–III Arens</text>
+          </g>
+          <!-- 8 Balance Objectives -->
+          <g class="node" onclick="inspectNode('detail', this)">
+            <rect x="35" y="45" width="180" height="68" rx="10" fill="#112a34" stroke="#2d6a7a" stroke-width="1.8"/>
+            <text x="125" y="74" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">1. Detail Tie-In</text>
+            <text x="125" y="94" text-anchor="middle" fill="#93b4bf" font-size="10">Aged TB = Buku Besar</text>
+          </g>
+          <g class="node" onclick="inspectNode('existence', this)">
+            <rect x="250" y="25" width="180" height="68" rx="10" fill="#112a34" stroke="#14b8a6" stroke-width="1.8"/>
+            <text x="340" y="54" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">2. Existence</text>
+            <text x="340" y="74" text-anchor="middle" fill="#5eead4" font-size="10">Konfirmasi Positif (SA 505)</text>
+          </g>
+          <g class="node" onclick="inspectNode('completeness', this)">
+            <rect x="465" y="45" width="180" height="68" rx="10" fill="#112a34" stroke="#2d6a7a" stroke-width="1.8"/>
+            <text x="555" y="74" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">3. Completeness</text>
+            <text x="555" y="94" text-anchor="middle" fill="#93b4bf" font-size="10">Tracing SJ &rarr; Kartu Piutang</text>
+          </g>
+          <g class="node" onclick="inspectNode('accuracy', this)">
+            <rect x="20" y="216" width="180" height="68" rx="10" fill="#112a34" stroke="#f43f5e" stroke-width="1.8"/>
+            <text x="110" y="245" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">4. Accuracy</text>
+            <text x="110" y="265" text-anchor="middle" fill="#fda4af" font-size="10">Temuan AJE-01 (Rp 39,96 Jt)</text>
+          </g>
+          <g class="node" onclick="inspectNode('cutoff', this)">
+            <rect x="480" y="216" width="180" height="68" rx="10" fill="#112a34" stroke="#f43f5e" stroke-width="1.8"/>
+            <text x="570" y="245" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">6. Cutoff</text>
+            <text x="570" y="265" text-anchor="middle" fill="#fda4af" font-size="10">Temuan AJE-04 (Rp 239,76 Jt)</text>
+          </g>
+          <g class="node" onclick="inspectNode('classification', this)">
+            <rect x="35" y="380" width="180" height="68" rx="10" fill="#112a34" stroke="#2d6a7a" stroke-width="1.8"/>
+            <text x="125" y="409" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">5. Classification</text>
+            <text x="125" y="429" text-anchor="middle" fill="#93b4bf" font-size="10">Pihak Berelasi / Saldo Kredit</text>
+          </g>
+          <g class="node" onclick="inspectNode('realizable', this)">
+            <rect x="250" y="400" width="180" height="68" rx="10" fill="#112a34" stroke="#f59e0b" stroke-width="1.8"/>
+            <text x="340" y="429" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">7. Realizable Value</text>
+            <text x="340" y="449" text-anchor="middle" fill="#fcd34d" font-size="10">CKPN/ECL Kurang Rp 709,42 Jt</text>
+          </g>
+          <g class="node" onclick="inspectNode('rights', this)">
+            <rect x="465" y="380" width="180" height="68" rx="10" fill="#112a34" stroke="#2d6a7a" stroke-width="1.8"/>
+            <text x="555" y="409" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">8. Rights &amp; Disclosure</text>
+            <text x="555" y="429" text-anchor="middle" fill="#93b4bf" font-size="10">Jaminan Bank &amp; CaLK PSAK 109</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="card" id="inspector-panel">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: AUDIT RISK & CONFIRMATION SIMULATOR -->
+  <section id="tab-risk" class="section">
+    <div class="sim-grid">
+      <div class="card">
+        <h2>Simulator Model Risiko Audit (PDR = AAR / (IR &times; CR))</h2>
+        <p class="hint">Ubah slider di bawah untuk melihat bagaimana penilaian risiko dari Bab 14–15 memengaruhi Planned Detection Risk (PDR) dan strategi konfirmasi Bab 16.</p>
+        <div class="slider-group">
+          <label><span>Acceptable Audit Risk (AAR)</span><span id="lbl-aar">5%</span></label>
+          <input type="range" id="rng-aar" min="1" max="10" value="5" oninput="updateRisk()">
+        </div>
+        <div class="slider-group">
+          <label><span>Inherent Risk (IR) — Kompleksitas Alkes B2B</span><span id="lbl-ir">80%</span></label>
+          <input type="range" id="rng-ir" min="20" max="100" step="5" value="80" oninput="updateRisk()">
+        </div>
+        <div class="slider-group">
+          <label><span>Control Risk (CR) — Hasil Attributes Sampling Bab 15</span><span id="lbl-cr">100%</span></label>
+          <input type="range" id="rng-cr" min="20" max="100" step="5" value="100" oninput="updateRisk()">
+        </div>
+        <div class="inspector-box">
+          <strong>Posisi PT Cakrawala Medika Distribusi (Default):</strong><br>
+          AAR = 5%, IR = 80%, CR = 100% (Tinggi, karena 3 dari 5 atribut Bab 15 memiliki CUER &gt; TER) &rarr; menghasilkan <strong>PDR = 6,25%</strong>.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Rekomendasi Strategi Bukti &amp; Konfirmasi (SA 505)</h2>
+        <div class="pdr-gauge">
+          <div style="font-size:0.82rem;color:var(--muted);text-transform:uppercase;">Planned Detection Risk (PDR)</div>
+          <div class="pdr-num" id="pdr-val">6.25%</div>
+          <div class="pdr-status" id="pdr-badge">SANGAT RENDAH — BUKTI SUBSTANTIF MAKSIMAL</div>
+        </div>
+        <div class="inspector-box" id="pdr-rec" style="margin-top:16px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: AGING & CKPN CALCULATOR -->
+  <section id="tab-aging" class="section">
+    <div class="card">
+      <h2>Kalkulator Interaktif Aging Schedule &amp; CKPN (PSAK 109 / ECL)</h2>
+      <p class="hint">Ubah persentase estimasi kerugian kredit (Tarif ECL %) untuk mensimulasikan dampak langsung terhadap usulan AJE-05 PT Cakrawala Medika Distribusi.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Kelompok Umur Piutang</th>
+            <th class="num">Saldo Bruto Unaudited (Rp)</th>
+            <th class="num">Proporsi</th>
+            <th class="num">Tarif ECL (%)</th>
+            <th class="num">Estimasi CKPN Per Audit (Rp)</th>
+          </tr>
+        </thead>
+        <tbody id="aging-body"></tbody>
+        <tfoot>
+          <tr style="background:#12313d;font-weight:700;">
+            <td>TOTAL CKPN PER AUDIT</td>
+            <td class="num">48.200.000.000</td>
+            <td class="num">100,0%</td>
+            <td class="num" id="ecl-avg">5,31%</td>
+            <td class="num" id="ckpn-tot" style="color:#5eead4;">2.559.420.000</td>
+          </tr>
+          <tr>
+            <td colspan="4">CKPN Tercatat Klien (Per Klien — Unaudited)</td>
+            <td class="num">1.850.000.000</td>
+          </tr>
+          <tr style="font-weight:700;">
+            <td colspan="4">SELISIH PENYESUAIAN AUDIT (AJE-05: Dr. Beban Kerugian Piutang / Cr. CKPN)</td>
+            <td class="num" id="ckpn-diff" style="color:#fda4af;">709.420.000</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: QUIZ -->
+  <section id="tab-quiz" class="section">
+    <div class="card">
+      <h2>Evaluasi Mandiri Auditor — Penguasaan Arens Bab 16</h2>
+      <p class="hint">Uji pemahaman atas keterkaitan hasil Bab 14–15 terhadap pengujian rinci saldo piutang PT Cakrawala Medika Distribusi.</p>
+      <div id="quiz-container"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Anatomi Interaktif Audit Saldo Piutang &bull; Mata Kuliah Pengauditan &amp; Asurans 2 (S1 Akuntansi FEB UNDIP) &bull; Muhammad Salman Al Farisi Putra Khotib &bull; Basis: Arens et al. 18th Ed. Ch. 16
+</footer>
+
+<script>
+const nodeData = {
+  core: {
+    tag: "INTI ARSITEKTUR — FASE I–III",
+    title: "Metodologi Pengujian Rinci Saldo Piutang",
+    summary: "Mengintegrasikan risiko bawaan (IR 80%), hasil Attributes Sampling Bab 15 (CR Tinggi 100%), dan prosedur analitis (DSO 42,5 hari) untuk merancang pengujian saldo akhir piutang PT Cakrawala Medika Distribusi sebesar Rp 48,20 Miliar.",
+    procedures: [
+      "Fase I: Tetapkan Performance Materiality (Rp 75 Juta) & identifikasi risiko signifikan (Cutoff & CKPN).",
+      "Fase II: Integrasikan hasil ToC/SToT Bab 14–15 (CR Tinggi -> PDR turun drastis ke 6,25%).",
+      "Fase III: Laksanakan Prosedur Analitis Substantif, Konfirmasi Positif (SA 505), dan Evaluasi CKPN."
+    ],
+    finding: "Dampak Gabungan Bab 14 & 16: Piutang Bruto turun Rp 306,36 Jt (AJE-01, 02, 04) dan CKPN ditambah Rp 709,42 Jt (AJE-05) sehingga Nilai Realisasi Neto Piutang terkoreksi sebesar Rp 1.015.780.000."
+  },
+  detail: {
+    tag: "TUJUAN 1 — DETAIL TIE-IN",
+    title: "Kesesuaian Rincian (Detail Tie-In)",
+    summary: "Memastikan daftar umur piutang (Aged Trial Balance) akurat secara matematis dan cocok dengan saldo akun kontrol 1102 di Buku Besar.",
+    procedures: [
+      "Footing vertikal dan cross-footing horizontal pada daftar umur piutang per 31 Desember 2025.",
+      "Mencocokkan total daftar umur piutang (Rp 48.200.000.000) dengan saldo Buku Besar Piutang Usaha.",
+      "Menelusuri 15 sampel pelanggan ke Buku Pembantu Piutang individual."
+    ],
+    finding: "Status: WAJAR — Tidak ditemukan selisih footing antara Buku Pembantu dan Buku Besar."
+  },
+  existence: {
+    tag: "TUJUAN 2 — EXISTENCE (SA 505)",
+    title: "Keberadaan Piutang & Konfirmasi Eksternal",
+    summary: "Memverifikasi bahwa seluruh piutang yang tercatat benar-benar merupakan tagihan sah kepada rumah sakit/klinik per 31 Desember 2025.",
+    procedures: [
+      "Mengirim 35 Konfirmasi Positif (Positive Confirmation) mencakup 74% nilai saldo piutang.",
+      "Melakukan pengiriman ulang (second request) bagi pelanggan yang belum membalas dalam 14 hari.",
+      "Prosedur Alternatif bagi non-responden: cek pelunasan kas setelah tanggal neraca (Subsequent Cash Receipts Jan 2026) & vouching SJ-CMD."
+    ],
+    finding: "Hasil Konfirmasi: 29 responden cocok, 3 responden mencatat selisih (cocok dengan AJE-01, AJE-02, AJE-04), dan 3 non-responden diverifikasi lunas melalui rekening koran Januari 2026."
+  },
+  completeness: {
+    tag: "TUJUAN 3 — COMPLETENESS",
+    title: "Kelengkapan Saldo Piutang",
+    summary: "Memastikan seluruh piutang sah dari barang yang sudah dikirim sebelum 31 Desember 2025 telah masuk dalam daftar piutang.",
+    procedures: [
+      "Tracing sampel Surat Jalan (SJ-CMD) minggu terakhir Desember 2025 ke Faktur dan Buku Pembantu Piutang.",
+      "Memeriksa urutan nomor faktur (prenumbered) akhir tahun untuk mendeteksi nomor hilang."
+    ],
+    finding: "Status: WAJAR — Seluruh pengiriman sebelum 31 Desember 2025 telah ditagih dan tercatat."
+  },
+  accuracy: {
+    tag: "TUJUAN 4 — ACCURACY",
+    title: "Keakuratan Nominal Saldo Piutang",
+    summary: "Memverifikasi ketepatan jumlah rupiah piutang pada masing-masing akun pelanggan berdasarkan harga resmi dan retur yang sah.",
+    procedures: [
+      "Merekonsiliasi selisih jawaban konfirmasi dari pelanggan dengan dokumen sumber.",
+      "Menghitung ulang faktur bernilai besar terhadap Master Price List resmi."
+    ],
+    finding: "TEMUAN MATERIAL: Konfirmasi RS Permata Kasih Solo menolak kelebihan tagih Rp 39,96 Jt (AJE-01 salah harga) & Klinik Sehat Sentosa melaporkan retur Rp 26,64 Jt belum dikreditkan (AJE-02)."
+  },
+  classification: {
+    tag: "TUJUAN 5 — CLASSIFICATION",
+    title: "Klasifikasi Piutang Usaha",
+    summary: "Memastikan piutang usaha pihak ketiga terpisah dari piutang afiliasi, piutang direksi/karyawan, serta saldo kredit pelanggan.",
+    procedures: [
+      "Menelaah daftar pelanggan untuk mengidentifikasi pihak berelasi (PSAK 224).",
+      "Memeriksa apakah terdapat saldo piutang bersaldo kredit (kelebihan bayar) yang harus direklasifikasi ke liabilitas."
+    ],
+    finding: "Status: WAJAR — Seluruh saldo Rp 48,20 M merupakan piutang usaha pihak ketiga jangka pendek."
+  },
+  cutoff: {
+    tag: "TUJUAN 6 — CUTOFF (PISAH BATAS)",
+    title: "Pisah Batas Penjualan & Retur Akhir Tahun",
+    summary: "Memastikan transaksi mendekati 31 Desember 2025 dicatat pada periode akuntansi yang tepat sesuai syarat FOB Shipping Point.",
+    procedures: [
+      "Sales Cutoff Test: memeriksa 100% pengiriman 7 hari sebelum dan 7 hari sesudah 31 Desember 2025.",
+      "Sales Returns Cutoff: menelusuri RPR-CMD akhir Desember hingga awal Januari 2026."
+    ],
+    finding: "TEMUAN MATERIAL (AJE-04): Tagihan RS Bhakti Wira Tamtama Rp 239,76 Jt dicatat 31 Des 2025 padahal SJ-CMD-2601-001 dikirim 2 Januari 2026. Wajib dieliminasi dari 2025."
+  },
+  realizable: {
+    tag: "TUJUAN 7 — REALIZABLE VALUE (PSAK 109)",
+    title: "Nilai Realisasi Neto & Kecukupan CKPN",
+    summary: "Menilai apakah Cadangan Kerugian Penurunan Nilai (CKPN / Allowance) cukup untuk menyerap risiko gagal bayar pelanggan.",
+    procedures: [
+      "Menguji keakuratan pengelompokan umur piutang (Aging Schedule) ke tanggal faktur asli.",
+      "Menghitung ulang Expected Credit Loss (ECL) per bucket umur & mengevaluasi pelanggan menunggak > 90 hari."
+    ],
+    finding: "TEMUAN MATERIAL (AJE-05): CKPN klien Rp 1.850.000.000 kurang saji Rp 709.420.000 dibandingkan perhitungan ECL audit sebesar Rp 2.559.420.000."
+  },
+  rights: {
+    tag: "TUJUAN 8 — RIGHTS & PRESENTATION",
+    title: "Hak Kepemilikan & Pengungkapan CaLK",
+    summary: "Memastikan piutang benar-benar dimiliki klien (tidak dijual/anjak piutang tanpa hak regres) dan diungkapkan memadai jika dijaminkan.",
+    procedures: [
+      "Inspeksi notulen rapat direksi dan perjanjian fasilitas kredit bank untuk mendeteksi fidusia piutang.",
+      "Review kelengkapan pengungkapan risiko kredit dan matriks ECL pada CaLK sesuai PSAK 109."
+    ],
+    finding: "Catatan Pengungkapan: Piutang sebesar Rp 15 Miliar dijaminkan secara fidusia untuk fasilitas kredit modal kerja bank — wajib diungkapkan jelas di CaLK."
+  }
+};
+
+function inspectNode(key, el) {
+  document.querySelectorAll('.node').forEach(n => n.classList.remove('selected'));
+  if (el) el.classList.add('selected');
+  const d = nodeData[key];
+  const isWarn = d.finding.includes('TEMUAN') || d.finding.includes('Dampak');
+  document.getElementById('inspector-panel').innerHTML = `
+    <span class="inspector-tag">${d.tag}</span>
+    <div class="inspector-title">${d.title}</div>
+    <p style="font-size:0.9rem;color:#cbd5e1;margin-bottom:10px;">${d.summary}</p>
+    <div style="font-size:0.82rem;font-weight:700;color:#5eead4;text-transform:uppercase;margin-top:12px;">Prosedur Audit Kunci (Arens Ch. 16):</div>
+    <ul class="inspector-list">${d.procedures.map(p => `<li>${p}</li>`).join('')}</ul>
+    <div class="inspector-box ${isWarn ? 'finding' : ''}">
+      <strong>Hasil pada PT Cakrawala Medika Distribusi:</strong><br>${d.finding}
+    </div>
+  `;
+}
+
+function openTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function updateRisk() {
+  const aar = parseFloat(document.getElementById('rng-aar').value) / 100;
+  const ir = parseFloat(document.getElementById('rng-ir').value) / 100;
+  const cr = parseFloat(document.getElementById('rng-cr').value) / 100;
+  document.getElementById('lbl-aar').innerText = Math.round(aar*100) + '%';
+  document.getElementById('lbl-ir').innerText = Math.round(ir*100) + '%';
+  document.getElementById('lbl-cr').innerText = Math.round(cr*100) + '%';
+  const pdr = Math.min(1, aar / (ir * cr));
+  const pdrPct = (pdr * 100).toFixed(2) + '%';
+  document.getElementById('pdr-val').innerText = pdrPct;
+  const badge = document.getElementById('pdr-badge');
+  const rec = document.getElementById('pdr-rec');
+  if (pdr <= 0.10) {
+    badge.innerText = 'SANGAT RENDAH — BUKTI SUBSTANTIF MAKSIMAL';
+    badge.style.background = 'rgba(244,63,94,0.22)'; badge.style.color = '#fda4af';
+    rec.innerHTML = '<strong>Strategi Wajib:</strong> Gunakan <strong>Konfirmasi Positif</strong> pada tanggal neraca (31 Des), perluas ukuran sampel (&ge; 35 akun besar / MUS), lakukan 100% <em>Sales Cutoff Test</em>, dan wajib jalankan prosedur alternatif bagi setiap non-responden.';
+  } else if (pdr <= 0.25) {
+    badge.innerText = 'MODERAT — BUKTI SUBSTANTIF SEIMBANG';
+    badge.style.background = 'rgba(245,158,11,0.22)'; badge.style.color = '#fcd34d';
+    rec.innerHTML = '<strong>Strategi Disarankan:</strong> Kombinasi Konfirmasi Positif untuk saldo material dan Konfirmasi Negatif untuk saldo kecil homogen; dapat dilakukan pada tanggal interim jika pengendalian memadai.';
+  } else {
+    badge.innerText = 'TINGGI — BUKTI SUBSTANTIF MINIMUM';
+    badge.style.background = 'rgba(16,185,129,0.22)'; badge.style.color = '#a7f3d0';
+    rec.innerHTML = '<strong>Strategi Disarankan:</strong> Andalkan Prosedur Analitis Substantif, gunakan Konfirmasi Negatif atau sampel terbatas, dan fokus pada akun anomali saja.';
+  }
+}
+
+const agingData = [
+  { label: "0–30 Hari (Lancar)", bal: 28920000000, pct: 1.0 },
+  { label: "31–60 Hari", bal: 10604000000, pct: 3.0 },
+  { label: "61–90 Hari", bal: 4820000000, pct: 10.0 },
+  { label: "91–120 Hari", bal: 2410000000, pct: 25.0 },
+  { label: "> 120 Hari (Menunggak Berat)", bal: 1446000000, pct: 60.0 }
+];
+const fmt = n => Math.round(n).toLocaleString('id-ID');
+
+function renderAging() {
+  const tbody = document.getElementById('aging-body');
+  tbody.innerHTML = agingData.map((r, i) => `
+    <tr>
+      <td>${r.label}</td>
+      <td class="num">${fmt(r.bal)}</td>
+      <td class="num">${((r.bal/48200000000)*100).toFixed(1)}%</td>
+      <td class="num"><input class="ecl-input" type="number" step="0.5" min="0" max="100" value="${r.pct}" oninput="updateECL(${i}, this.value)"></td>
+      <td class="num" id="ecl-row-${i}">${fmt(r.bal * r.pct / 100)}</td>
+    </tr>
+  `).join('');
+  calcECLTotals();
+}
+
+function updateECL(idx, val) {
+  agingData[idx].pct = Math.max(0, Math.min(100, parseFloat(val) || 0));
+  document.getElementById('ecl-row-' + idx).innerText = fmt(agingData[idx].bal * agingData[idx].pct / 100);
+  calcECLTotals();
+}
+
+function calcECLTotals() {
+  const tot = agingData.reduce((s, r) => s + r.bal * r.pct / 100, 0);
+  const diff = tot - 1850000000;
+  document.getElementById('ckpn-tot').innerText = fmt(tot);
+  document.getElementById('ecl-avg').innerText = ((tot / 48200000000) * 100).toFixed(2) + '%';
+  const diffEl = document.getElementById('ckpn-diff');
+  diffEl.innerText = (diff >= 0 ? '+' : '') + fmt(diff);
+  diffEl.style.color = Math.abs(diff) > 75000000 ? '#fda4af' : '#a7f3d0';
+}
+
+const quizData = [
+  {
+    q: "1. Mengapa auditor memilih Konfirmasi Positif pada tanggal neraca (31 Des) untuk PT Cakrawala Medika Distribusi?",
+    opts: [
+      "Karena Control Risk hasil Bab 15 bernilai TINGGI (CUER > TER) sehingga PDR sangat rendah (6,25%) dan saldo per pelanggan besar.",
+      "Karena Konfirmasi Negatif dilarang sepenuhnya oleh SA 505.",
+      "Karena biaya pengiriman Konfirmasi Positif lebih murah daripada prosedur analitis."
+    ],
+    ans: 0,
+    fb: "Tepat! Ketika Control Risk tinggi dan saldo piutang terkonsentrasi pada akun B2B besar, SA 505 & Arens Bab 16 mensyaratkan Konfirmasi Positif pada tanggal neraca."
+  },
+  {
+    q: "2. Apabila 3 rumah sakit tidak membalas Konfirmasi Positif setelah pengiriman kedua, prosedur alternatif utama apa yang dilakukan auditor?",
+    opts: [
+      "Langsung menghapus piutang tersebut sebagai piutang tak tertagih.",
+      "Memeriksa penerimaan kas setelah tanggal neraca (Subsequent Cash Receipts) dan melakukan vouching ke Surat Jalan (SJ-CMD) serta Faktur.",
+      "Mengganti sampel dengan pelanggan lain yang mau membalas."
+    ],
+    ans: 1,
+    fb: "Benar! Mengganti sampel merusak validitas statistik. Prosedur alternatif wajib memeriksa Subsequent Cash Receipts dan dokumen pengiriman (SJ-CMD)."
+  },
+  {
+    q: "3. Tujuan audit saldo apakah yang paling terpengaruh oleh kurang sajinya CKPN sebesar Rp 709,42 Juta (AJE-05)?",
+    opts: [
+      "Existence (Keberadaan)",
+      "Realizable Value (Nilai Realisasi Neto)",
+      "Detail Tie-In"
+    ],
+    ans: 1,
+    fb: "Benar! Kecukupan penyisihan piutang tak tertagih (CKPN / ECL sesuai PSAK 109) secara langsung menguji asersi Realizable Value."
+  }
+];
+
+function renderQuiz() {
+  document.getElementById('quiz-container').innerHTML = quizData.map((item, qi) => `
+    <div class="quiz-q">
+      <div style="font-weight:700;margin-bottom:6px;">${item.q}</div>
+      ${item.opts.map((o, oi) => `<button class="quiz-opt" onclick="checkQuiz(${qi}, ${oi}, this)">${o}</button>`).join('')}
+      <div class="quiz-fb" id="qfb-${qi}"></div>
+    </div>
+  `).join('');
+}
+
+function checkQuiz(qi, oi, btn) {
+  const parent = btn.parentElement;
+  parent.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  const isOk = oi === quizData[qi].ans;
+  btn.classList.add(isOk ? 'correct' : 'wrong');
+  document.getElementById('qfb-' + qi).innerHTML = isOk
+    ? `<span style="color:#a7f3d0;">&#10004; ${quizData[qi].fb}</span>`
+    : `<span style="color:#fda4af;">&#10008; Belum tepat. Coba tinjau kembali konsep Arens Bab 16.</span>`;
+}
+
+inspectNode('core', document.getElementById('node-core'));
+updateRisk();
+renderAging();
+renderQuiz();
+</script>
+</body>
+</html>

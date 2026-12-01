@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diorama 3D WebGL (Three.js) Audit Siklus Penjualan — PT Cakrawala Medika Distribusi</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --bg: #070d16; --panel: rgba(13, 22, 36, 0.92); --panel2: #15243a; --border: #263f61;
+    --teal: #14b8a6; --amber: #f59e0b; --rose: #f43f5e; --sky: #38bdf8; --emerald: #10b981;
+    --text: #eef6fc; --muted: #94aec9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+  header {
+    padding: 12px 22px; background: #0a121f; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; z-index: 20;
+  }
+  header h1 { font-size: 1.08rem; color: #fff; }
+  header p { font-size: 0.76rem; color: var(--muted); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .btn {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 11px; border-radius: 8px; font-size: 0.77rem; font-weight: 600; cursor: pointer; transition: 0.18s;
+  }
+  .btn:hover { border-color: var(--teal); color: #fff; }
+  .btn.active { background: rgba(20,184,166,0.22); border-color: var(--teal); color: #5eead4; }
+  .btn.xray { background: rgba(244,63,94,0.25); border-color: var(--rose); color: #fecdd3; }
+
+  .main-wrap { flex: 1; position: relative; display: flex; overflow: hidden; }
+  #webgl-container { flex: 1; position: relative; cursor: grab; }
+  #webgl-container:active { cursor: grabbing; }
+
+  .hud-top {
+    position: absolute; top: 14px; left: 14px; pointer-events: none; display: flex; flex-direction: column; gap: 6px; z-index: 10;
+  }
+  .hud-pill {
+    background: rgba(10,18,31,0.85); border: 1px solid var(--border); padding: 6px 12px;
+    border-radius: 8px; font-size: 0.75rem; color: #dbeafe; backdrop-filter: blur(6px);
+  }
+  .cam-bar {
+    position: absolute; bottom: 16px; left: 16px; z-index: 10; display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .label-3d {
+    position: absolute; pointer-events: none; transform: translate(-50%, -100%);
+    background: rgba(10,18,31,0.88); border: 1px solid var(--border); color: #fff;
+    padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5); transition: border-color 0.2s;
+  }
+  .label-3d.sel { background: #f59e0b; color: #070d16; border-color: #fff; }
+  .label-3d.risk-x { border-color: #f43f5e; color: #fecdd3; }
+
+  aside.inspector {
+    width: 390px; max-width: 42vw; background: var(--panel); border-left: 1px solid var(--border);
+    padding: 18px 20px; overflow-y: auto; z-index: 15; display: flex; flex-direction: column; gap: 12px;
+  }
+  @media (max-width: 900px) { aside.inspector { width: 100%; max-width: 100%; height: 42vh; border-left: none; border-top: 1px solid var(--border); } .main-wrap { flex-direction: column; } }
+  .zone-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+  .z-chip {
+    font-size: 0.72rem; padding: 5px 9px; border-radius: 7px; background: var(--panel2);
+    border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-weight: 600;
+  }
+  .z-chip.sel { background: rgba(20,184,166,0.22); border-color: var(--teal); color: #5eead4; }
+  .z-chip.risk { border-color: rgba(244,63,94,0.65); }
+  .tag { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(20,184,166,0.18); color: #5eead4; margin-bottom: 6px; }
+  .tag.err { background: rgba(244,63,94,0.2); color: #fda4af; }
+  .insp-title { font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 5px; }
+  .box { background: var(--panel2); border-left: 4px solid var(--teal); padding: 10px 12px; border-radius: 8px; font-size: 0.83rem; line-height: 1.48; }
+  .box.err { border-left-color: var(--rose); background: rgba(244,63,94,0.1); }
+  ul.plist { padding-left: 16px; font-size: 0.82rem; line-height: 1.48; color: #dbeafe; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+  .km { background: #0a121f; border: 1px solid var(--border); border-radius: 8px; padding: 9px; }
+  .km .l { font-size: 0.67rem; color: var(--muted); text-transform: uppercase; }
+  .km .v { font-size: 0.95rem; font-weight: 700; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Diorama 3D WebGL (Three.js): Audit Siklus Penjualan &amp; Penagihan</h1>
+    <p>PT Cakrawala Medika Distribusi (Semarang, FY 2025) &bull; Drag untuk Putar 360&deg; &bull; Scroll untuk Zoom &bull; Klik Gedung 3D &bull; Muhammad Salman Al Farisi Putra Khotib</p>
+  </div>
+  <div class="toolbar">
+    <button class="btn active" id="btn-play" onclick="togglePlay()">&#9208; Jeda</button>
+    <button class="btn" id="btn-xray" onclick="toggleXray()">&#128269; Mode X-Ray Risiko</button>
+    <button class="btn active" id="btn-sfx" onclick="toggleSfx()">&#128266; Audio: ON</button>
+    <button class="btn" onclick="cycleZone()">&#10145; Tur Zona</button>
+  </div>
+</header>
+
+<div class="main-wrap">
+  <div id="webgl-container">
+    <div class="hud-top">
+      <div class="hud-pill"><strong>WebGL 3D Interaktif:</strong> Drag mouse = Orbit 360&deg; | Scroll = Zoom | Klik gedung = Bedah Audit</div>
+      <div class="hud-pill" id="hud-mode">Mode: <strong>Operasional Normal (Alur Dokumen &amp; Truk Cutoff 2 Jan 2026)</strong></div>
+    </div>
+    <div class="cam-bar">
+      <button class="btn" onclick="setCamera('iso')">Sudut Isometrik</button>
+      <button class="btn" onclick="setCamera('top')">Tampak Atas (Denah)</button>
+      <button class="btn" onclick="setCamera('truck')">Fokus Truk Cutoff (AJE-04)</button>
+      <button class="btn" onclick="setCamera('auditor')">Sudut Auditor KAP</button>
+    </div>
+    <div id="labels-layer"></div>
+  </div>
+
+  <aside class="inspector">
+    <div class="zone-tabs" id="zone-tabs"></div>
+    <div id="insp-content"></div>
+    <div class="kpi-grid">
+      <div class="km"><div class="l">Piutang Neto Audited</div><div class="v" style="color:#34d399;">Rp 45,33 M</div></div>
+      <div class="km"><div class="l">Koreksi AJE-01..05</div><div class="v" style="color:#fda4af;">Rp 1,016 M</div></div>
+      <div class="km"><div class="l">Attributes (Bab 15)</div><div class="v" style="color:#fcd34d;">3/5 CUER &gt; TER</div></div>
+      <div class="km"><div class="l">MUS UMB (Bab 17)</div><div class="v" style="color:#fda4af;">Rp 3,753 M</div></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+// === WEB AUDIO API SYNTHESIS ===
+let sfxOn = true, audioCtx = null;
+function playTone(freq, dur=0.09, type='sine', vol=0.07) {
+  if (!sfxOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch(e){}
+}
+function toggleSfx() {
+  sfxOn = !sfxOn;
+  const b = document.getElementById('btn-sfx');
+  b.innerHTML = sfxOn ? '&#128266; Audio: ON' : '&#128263; Audio: OFF';
+  b.classList.toggle('active', sfxOn);
+}
+
+// === AUDIT ZONES DATA ===
+const zones = [
+  {
+    id: 'sales', short: '1. Sales & Kredit', x: -7, z: -5.5, w: 3.6, d: 3.0, h: 3.2, color: 0x1e6f7a, risk: true,
+    tag: 'FUNGSI 1–2 • OTORISASI KREDIT (DEVIASI A1)',
+    title: 'Gedung Sales Order & Otorisasi Kredit',
+    desc: 'Pusat penerimaan Purchase Order (PO) dari 120 rumah sakit/klinik, penerbitan Sales Order (SO-CMD), dan evaluasi batas kredit.',
+    docs: ['PO Pelanggan (RS/Klinik)', 'Sales Order bernomor urut (SO-CMD)', 'Formulir Evaluasi Kredit'],
+    finding: 'DEVIASI A1 (Bab 14–15): TX-10 (SO-CMD-2512-010) diproses tanpa paraf Manajer Kredit. CUER = 7,66% (> TER 6,00%).'
+  },
+  {
+    id: 'warehouse', short: '2. Gudang & Logistik', x: 0.5, z: -6.0, w: 4.4, d: 3.4, h: 3.6, color: 0xb45309, risk: true,
+    tag: 'FUNGSI 3 & 6 • GUDANG ALKES & CUTOFF (AJE-02, AJE-04)',
+    title: 'Gudang Alat Kesehatan & Dermaga Ekspedisi',
+    desc: 'Penyimpanan perangkat elektromedis (Infusion Pump, Defibrillator, Patient Monitor) & reagen. Menerbitkan SJ-CMD & RPR-CMD.',
+    docs: ['Surat Jalan Ekspedisi (SJ-CMD)', 'Bukti Serah Terima (POD)', 'Laporan Penerimaan Barang Retur (RPR-CMD)'],
+    finding: 'TEMUAN MATERIAL: (1) Truk ekspedisi AJE-04 (12 Defibrillator Rp 239,76 Jt) baru berangkat 2 Jan 2026 via SJ-CMD-2601-001; (2) Retur 20 box Rapid Test (AJE-02 Rp 26,64 Jt) tertahan 5 hari.'
+  },
+  {
+    id: 'billing', short: '3. Billing & MedERP', x: -7, z: 1.5, w: 3.6, d: 3.2, h: 4.0, color: 0x4338ca, risk: true,
+    tag: 'FUNGSI 4 • PENAGIHAN & MEDERP (AJE-01, AJE-03)',
+    title: 'Pusat Billing, Faktur Pajak & Server MedERP',
+    desc: 'Menerbitkan Faktur Penjualan (INV-CMD) & Faktur Pajak PPN 11% berdasarkan Master Price List Q4 2025.',
+    docs: ['Faktur Penjualan (INV-CMD)', 'Master Price List Resmi Q4 2025', 'Jurnal Penjualan & Faktur Pajak'],
+    finding: 'TEMUAN SISTEMIK: Staf billing dapat menimpa harga manual di MedERP (CUER A3 = 10,12%; AJE-01 salah harga Rp 39,96 Jt) & salah klasifikasi jasa kalibrasi Rp 45 Jt (AJE-03).'
+  },
+  {
+    id: 'accounting', short: '4. Akuntansi & CKPN', x: 0.5, z: 1.8, w: 3.8, d: 3.2, h: 3.5, color: 0x0f766e, risk: true,
+    tag: 'FUNGSI 5, 7, 8 • KAS, PIUTANG & CKPN (AJE-05)',
+    title: 'Divisi Akuntansi, Treasury & Estimasi ECL',
+    desc: 'Mengelola penerimaan kas transfer bank (CR-CMD), buku pembantu piutang (Rp 48,20 M), dan estimasi CKPN sesuai PSAK 109.',
+    docs: ['Rekening Koran & Bukti Kas Masuk (CR-CMD)', 'Aged Trial Balance Piutang', 'Kertas Kerja ECL / CKPN (PSAK 109)'],
+    finding: 'TEMUAN MATERIAL (AJE-05): DSO melambat menjadi 42,5 hari (vs Net 30). CKPN klien Rp 1,85 M kurang saji Rp 709,42 Jt dibanding perhitungan ECL audit Rp 2,559 M.'
+  },
+  {
+    id: 'hospital', short: '5. RS & Klinik Klien', x: 8.2, z: -2.0, w: 3.6, d: 3.6, h: 4.6, color: 0x0284c7, risk: false,
+    tag: 'EKSTERNAL • KONFIRMASI POSITIF (SA 505)',
+    title: 'Jaringan 120 Rumah Sakit & Klinik Pelanggan',
+    desc: 'Pelanggan B2B utama di Jawa Tengah & DIY (RS Harapan Bunda, RS Permata Kasih Solo, RS Bhakti Wira Tamtama, RSUD Tugurejo).',
+    docs: ['35 Surat Konfirmasi Positif (74% Nilai AR)', 'Remittance Advice Pelunasan Jan 2026'],
+    finding: 'HASIL SA 505 (Bab 16): 29 akun cocok 100%, 3 selisih mengonfirmasi AJE-01/02/04, dan 3 non-responden diverifikasi lunas lewat Subsequent Cash Receipts Jan 2026.'
+  },
+  {
+    id: 'auditor', short: '6. Pos Auditor KAP', x: -3.2, z: 7.8, w: 4.4, d: 3.0, h: 3.0, color: 0x059669, risk: false,
+    tag: 'INDEPENDEN • TIM AUDITOR KAP & OPINI FINAL',
+    title: 'Command Center Tim Auditor Independen (KAP)',
+    desc: 'Pusat eksekusi Vouching, Tracing, Attributes Sampling (n=60), MUS (n=72, UMB Rp 3,753 M > TM Rp 2,41 M), dan Opini Final.',
+    docs: ['KKA Bab 14–17 (CMD-C14 s.d. C17)', 'Rekapitulasi AJE-01 s.d. AJE-05', 'Management Letter & Opini WTP'],
+    finding: 'KEPUTUSAN FINAL: Populasi awal DITOLAK MUS. Setelah AJE-01 s.d. AJE-05 dibukukan (Piutang Neto Audited Rp 45,33 M) & fidusia Rp 15 M diungkap, opini WTP dapat diterbitkan.'
+  }
+];
+
+// === THREE.JS SCENE SETUP ===
+const container = document.getElementById('webgl-container');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070d16);
+scene.fog = new THREE.FogExp2(0x070d16, 0.016);
+
+const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 200);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+// Lights
+scene.add(new THREE.AmbientLight(0x88b4d8, 0.75));
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.05);
+dirLight.position.set(16, 26, 18);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(2048, 2048);
+dirLight.shadow.camera.left = -20; dirLight.shadow.camera.right = 20;
+dirLight.shadow.camera.top = 20; dirLight.shadow.camera.bottom = -20;
+scene.add(dirLight);
+const rimLight = new THREE.PointLight(0x14b8a6, 0.7, 45);
+rimLight.position.set(-14, 10, -12);
+scene.add(rimLight);
+
+// Ground Platform & Grid
+const groundGeo = new THREE.BoxGeometry(26, 0.6, 22);
+const groundMat = new THREE.MeshStandardMaterial({ color: 0x0e1929, roughness: 0.85, metalness: 0.1 });
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.position.set(0.5, -0.3, 0.8);
+ground.receiveShadow = true;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(26, 26, 0x1e3a5f, 0x132640);
+grid.position.set(0.5, 0.02, 0.8);
+scene.add(grid);
+
+// Build 3D Buildings
+const buildingMeshes = [];
+const zoneObjects = {};
+const labelsLayer = document.getElementById('labels-layer');
+
+zones.forEach(z => {
+  const group = new THREE.Group();
+  group.position.set(z.x, 0, z.z);
+
+  // Main Tower
+  const bodyGeo = new THREE.BoxGeometry(z.w, z.h, z.d);
+  const bodyMat = new THREE.MeshStandardMaterial({ color: z.color, roughness: 0.45, metalness: 0.25 });
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
+  body.position.y = z.h / 2;
+  body.castShadow = true; body.receiveShadow = true;
+  body.userData = { zoneId: z.id };
+  group.add(body);
+  buildingMeshes.push(body);
+
+  // Roof Trim
+  const roofGeo = new THREE.BoxGeometry(z.w + 0.2, 0.22, z.d + 0.2);
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.5 });
+  const roof = new THREE.Mesh(roofGeo, roofMat);
+  roof.position.y = z.h + 0.11;
+  roof.castShadow = true;
+  group.add(roof);
+
+  // Glowing Windows (Front & Side)
+  const winMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
+  for (let row = 0; row < 2; row++) {
+    for (let col = -1; col <= 1; col++) {
+      const wMesh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.08), winMat);
+      wMesh.position.set(col * (z.w * 0.28), 0.9 + row * 1.05, z.d / 2 + 0.02);
+      if (wMesh.position.y < z.h - 0.3) group.add(wMesh);
+    }
+  }
+
+  // Risk Beacon Sphere on Roof
+  let beacon = null;
+  if (z.risk) {
+    const bGeo = new THREE.SphereGeometry(0.28, 16, 16);
+    const bMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+    beacon = new THREE.Mesh(bGeo, bMat);
+    beacon.position.set(0, z.h + 0.65, 0);
+    group.add(beacon);
+  }
+
+  // Selection Halo Ring
+  const ringGeo = new THREE.RingGeometry(Math.max(z.w, z.d) * 0.62, Math.max(z.w, z.d) * 0.72, 32);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.0 });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.05;
+  group.add(ring);
+
+  scene.add(group);
+
+  // Floating HTML Label
+  const lbl = document.createElement('div');
+  lbl.className = 'label-3d';
+  lbl.innerText = z.short;
+  labelsLayer.appendChild(lbl);
+
+  zoneObjects[z.id] = { data: z, group, body, bodyMat, beacon, ringMat, lbl };
+});
+
+// 3D Animated Delivery Truck (Cutoff Finding AJE-04: Warehouse -> Hospital on 2 Jan 2026)
+const truck = new THREE.Group();
+const cargo = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 0.85), new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.4 }));
+cargo.position.set(-0.2, 0.65, 0); cargo.castShadow = true;
+const cab = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.72, 0.82), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
+cab.position.set(0.85, 0.56, 0); cab.castShadow = true;
+truck.add(cargo, cab);
+const wGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.92, 12);
+const wMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+[-0.6, 0.65].forEach(wx => {
+  const wh = new THREE.Mesh(wGeo, wMat);
+  wh.rotation.x = Math.PI / 2; wh.position.set(wx, 0.2, 0);
+  truck.add(wh);
+});
+scene.add(truck);
+
+// Animated Data / Document Orbs along 3D Arcs
+const flowDefs = [
+  { from: 'sales', to: 'warehouse', color: 0x38bdf8, speed: 0.32, off: 0.0 },
+  { from: 'warehouse', to: 'billing', color: 0x38bdf8, speed: 0.30, off: 0.4 },
+  { from: 'billing', to: 'accounting', color: 0xa78bfa, speed: 0.28, off: 0.2 },
+  { from: 'hospital', to: 'accounting', color: 0x10b981, speed: 0.25, off: 0.65 },
+  { from: 'hospital', to: 'auditor', color: 0x14b8a6, speed: 0.22, off: 0.15 },
+  { from: 'auditor', to: 'billing', color: 0xfb7185, speed: 0.26, off: 0.5 },
+  { from: 'auditor', to: 'accounting', color: 0xfb7185, speed: 0.26, off: 0.85 }
+];
+const orbs = [];
+flowDefs.forEach(fd => {
+  const pA = new THREE.Vector3(zoneObjects[fd.from].data.x, 1.2, zoneObjects[fd.from].data.z);
+  const pB = new THREE.Vector3(zoneObjects[fd.to].data.x, 1.2, zoneObjects[fd.to].data.z);
+  const mid = pA.clone().lerp(pB, 0.5); mid.y += 2.6;
+  const curve = new THREE.QuadraticBezierCurve3(pA, mid, pB);
+  const pts = curve.getPoints(28);
+  const line = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color: fd.color, transparent: true, opacity: 0.35 })
+  );
+  scene.add(line);
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), new THREE.MeshBasicMaterial({ color: fd.color }));
+  scene.add(orb);
+  orbs.push({ orb, curve, speed: fd.speed, off: fd.off });
+});
+
+// === SMOOTH ORBIT CAMERA CONTROLLER ===
+let camTheta = 0.72, camPhi = 0.92, camRadius = 25;
+let targetTheta = 0.72, targetPhi = 0.92, targetRadius = 25;
+let lookTarget = new THREE.Vector3(0.5, 1.0, 0.5);
+let targetLook = new THREE.Vector3(0.5, 1.0, 0.5);
+let isDragging = false, prevX = 0, prevY = 0, dragMoved = false;
+
+renderer.domElement.addEventListener('mousedown', e => { isDragging = true; dragMoved = false; prevX = e.clientX; prevY = e.clientY; });
+window.addEventListener('mouseup', () => { isDragging = false; });
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  const dx = e.clientX - prevX, dy = e.clientY - prevY;
+  if (Math.hypot(dx, dy) > 3) dragMoved = true;
+  targetTheta -= dx * 0.007;
+  targetPhi = Math.max(0.25, Math.min(1.42, targetPhi - dy * 0.007));
+  prevX = e.clientX; prevY = e.clientY;
+});
+renderer.domElement.addEventListener('wheel', e => {
+  e.preventDefault();
+  targetRadius = Math.max(11, Math.min(42, targetRadius + e.deltaY * 0.02));
+}, { passive: false });
+
+// Raycaster Click Detection
+const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+renderer.domElement.addEventListener('click', e => {
+  if (dragMoved) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(buildingMeshes);
+  if (hits.length > 0) {
+    selectZone(hits[0].object.userData.zoneId);
+  }
+});
+
+function setCamera(preset) {
+  playTone(520, 0.08, 'triangle');
+  if (preset === 'iso') { targetTheta = 0.72; targetPhi = 0.92; targetRadius = 25; targetLook.set(0.5, 1, 0.5); }
+  else if (preset === 'top') { targetTheta = 0.01; targetPhi = 0.28; targetRadius = 27; targetLook.set(0.5, 0, 0.8); }
+  else if (preset === 'truck') { targetTheta = 0.45; targetPhi = 1.08; targetRadius = 14; targetLook.set(4.3, 1, -4.0); selectZone('warehouse'); }
+  else if (preset === 'auditor') { targetTheta = -0.35; targetPhi = 1.05; targetRadius = 16; targetLook.set(-2.5, 1.2, 6.2); selectZone('auditor'); }
+}
+
+// === UI & STATE ===
+let playing = true, xray = false, selectedId = 'sales', clock = new THREE.Clock(), elapsed = 0;
+
+function renderTabs() {
+  document.getElementById('zone-tabs').innerHTML = zones.map(z =>
+    `<button class="z-chip ${z.id === selectedId ? 'sel' : ''} ${z.risk ? 'risk' : ''}" onclick="selectZone('${z.id}')">${z.short}</button>`
+  ).join('');
+}
+
+function selectZone(id) {
+  selectedId = id;
+  playTone(660, 0.07, 'sine');
+  renderTabs();
+  const z = zones.find(x => x.id === id);
+  document.getElementById('insp-content').innerHTML = `
+    <span class="tag ${z.risk ? 'err' : ''}">${z.tag}</span>
+    <div class="insp-title">${z.title}</div>
+    <p style="font-size:0.83rem;color:#cbd5e1;line-height:1.48;margin-bottom:8px;">${z.desc}</p>
+    <div style="font-size:0.73rem;font-weight:700;color:#5eead4;text-transform:uppercase;margin-bottom:4px;">Dokumen &amp; Bukti Audit:</div>
+    <ul class="plist">${z.docs.map(d => `<li>${d}</li>`).join('')}</ul>
+    <div class="box ${z.risk ? 'err' : ''}" style="margin-top:9px;">
+      <strong>Analisis Audit PT Cakrawala Medika Distribusi:</strong><br>${z.finding}
+    </div>
+  `;
+  Object.keys(zoneObjects).forEach(k => {
+    zoneObjects[k].ringMat.opacity = (k === id) ? 0.92 : 0.0;
+    zoneObjects[k].lbl.classList.toggle('sel', k === id);
+  });
+}
+
+function togglePlay() {
+  playing = !playing;
+  const b = document.getElementById('btn-play');
+  b.innerHTML = playing ? '&#9208; Jeda' : '&#9654; Jalan';
+  b.classList.toggle('active', playing);
+}
+
+function toggleXray() {
+  xray = !xray;
+  playTone(xray ? 320 : 580, 0.12, 'sawtooth', 0.05);
+  document.getElementById('btn-xray').classList.toggle('xray', xray);
+  document.getElementById('hud-mode').innerHTML = xray
+    ? 'Mode: <strong style="color:#fda4af;">X-RAY RISIKO AUDIT (4 Zona Merah AJE-01 s.d. AJE-05)</strong>'
+    : 'Mode: <strong>Operasional Normal (Alur Dokumen &amp; Truk Cutoff 2 Jan 2026)</strong>';
+  Object.values(zoneObjects).forEach(obj => {
+    if (obj.data.risk) {
+      obj.bodyMat.color.setHex(xray ? 0xe11d48 : obj.data.color);
+      obj.bodyMat.emissive.setHex(xray ? 0x6b0820 : 0x000000);
+      obj.lbl.classList.toggle('risk-x', xray);
+    } else {
+      obj.bodyMat.opacity = xray ? 0.45 : 1.0;
+      obj.bodyMat.transparent = xray;
+    }
+  });
+}
+
+function cycleZone() {
+  const idx = zones.findIndex(z => z.id === selectedId);
+  selectZone(zones[(idx + 1) % zones.length].id);
+}
+
+// === ANIMATION LOOP ===
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  if (playing) elapsed += dt;
+
+  // Smooth Camera Interpolation
+  camTheta += (targetTheta - camTheta) * 0.08;
+  camPhi += (targetPhi - camPhi) * 0.08;
+  camRadius += (targetRadius - camRadius) * 0.08;
+  lookTarget.lerp(targetLook, 0.08);
+  camera.position.set(
+    lookTarget.x + camRadius * Math.sin(camPhi) * Math.sin(camTheta),
+    lookTarget.y + camRadius * Math.cos(camPhi),
+    lookTarget.z + camRadius * Math.sin(camPhi) * Math.cos(camTheta)
+  );
+  camera.lookAt(lookTarget);
+
+  // Move Truck along Warehouse -> Hospital road (Cutoff AJE-04)
+  const tp = (elapsed * 0.18) % 1;
+  const tx = 2.6 + (6.6 - 2.6) * tp;
+  const tz = -5.5 + (-2.4 - (-5.5)) * tp;
+  truck.position.set(tx, 0.05, tz);
+  truck.rotation.y = -Math.atan2(-2.4 - (-5.5), 6.6 - 2.6);
+
+  // Move Glowing Orbs
+  orbs.forEach(o => {
+    const p = (elapsed * o.speed + o.off) % 1;
+    o.orb.position.copy(o.curve.getPointAt(p));
+  });
+
+  // Pulse Beacons & Update 2D Projected Labels
+  const w = container.clientWidth, h = container.clientHeight;
+  Object.values(zoneObjects).forEach(obj => {
+    if (obj.beacon) {
+      const s = 1 + Math.sin(elapsed * 5) * 0.25;
+      obj.beacon.scale.set(s, s, s);
+    }
+    const pos = new THREE.Vector3(obj.data.x, obj.data.h + 1.15, obj.data.z);
+    pos.project(camera);
+    const sx = (pos.x * 0.5 + 0.5) * w;
+    const sy = (-pos.y * 0.5 + 0.5) * h;
+    obj.lbl.style.left = sx + 'px';
+    obj.lbl.style.top = sy + 'px';
+    obj.lbl.style.display = pos.z < 1 ? 'block' : 'none';
+  });
+
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(container.clientWidth, container.clientHeight);
+});
+
+selectZone('sales');
+animate();
+</script>
+</body>
+</html>

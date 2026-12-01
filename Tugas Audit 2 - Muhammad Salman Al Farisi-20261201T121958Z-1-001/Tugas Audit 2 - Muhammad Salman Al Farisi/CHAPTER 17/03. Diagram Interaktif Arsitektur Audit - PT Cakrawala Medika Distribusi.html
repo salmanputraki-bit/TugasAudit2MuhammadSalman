@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagram Interaktif Arsitektur Audit — PT Cakrawala Medika Distribusi (Bab 14–17)</title>
+<style>
+  :root {
+    --bg: #090d1f; --panel: #111732; --panel2: #182147; --border: #2a376b;
+    --indigo: #6366f1; --cyan: #38bdf8; --amber: #f59e0b; --rose: #fb7185; --emerald: #34d399;
+    --text: #eef2ff; --muted: #a5b4fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: radial-gradient(circle at top left, #171f46 0%, var(--bg) 60%); color: var(--text); min-height: 100vh; }
+  header { padding: 20px 28px; border-bottom: 1px solid var(--border); background: rgba(9,13,31,0.92); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  header h1 { font-size: 1.25rem; color: #fff; }
+  header p { font-size: 0.82rem; color: var(--muted); }
+  .pill { padding: 4px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--indigo); background: rgba(99,102,241,0.18); color: #c7d2fe; }
+  .pill.err { border-color: var(--rose); background: rgba(251,113,133,0.16); color: #fecdd3; }
+  main { max-width: 1360px; margin: 0 auto; padding: 24px 28px; display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .card h2 { font-size: 1.08rem; margin-bottom: 6px; }
+  .hint { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
+  svg { width: 100%; height: auto; background: #0c122b; border: 1px solid var(--border); border-radius: 12px; display: block; }
+  .mod { cursor: pointer; transition: 0.18s; }
+  .mod:hover rect { stroke: #38bdf8; stroke-width: 2.6; filter: drop-shadow(0 0 9px rgba(56,189,248,0.45)); }
+  .mod.active rect { stroke: #f59e0b; stroke-width: 3; fill: #232d63; }
+  .tag { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(99,102,241,0.22); color: #c7d2fe; margin-bottom: 10px; }
+  .title { font-size: 1.25rem; font-weight: 700; margin-bottom: 8px; color: #fff; }
+  .box { background: var(--panel2); border-left: 4px solid var(--indigo); padding: 12px 14px; border-radius: 8px; margin: 12px 0; font-size: 0.9rem; line-height: 1.5; }
+  .box.alert { border-left-color: var(--rose); background: rgba(251,113,133,0.1); }
+  ul { padding-left: 18px; font-size: 0.88rem; line-height: 1.55; color: #dbeafe; }
+  li { margin-bottom: 6px; }
+  .flow-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .step-btn { background: var(--panel2); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
+  .step-btn:hover { border-color: var(--cyan); }
+  footer { text-align: center; padding: 18px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); margin-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Diagram Interaktif Arsitektur Audit End-to-End (Arens Bab 14–17)</h1>
+    <p>PT Cakrawala Medika Distribusi (FY 2025) &bull; Integrasi Siklus Penjualan, Attributes Sampling, Konfirmasi Piutang, &amp; MUS &bull; Oleh: Muhammad Salman Al Farisi Putra Khotib</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <span class="pill">MUS n = 72 | J = Rp 669.44 Jt</span>
+    <span class="pill err">UMB Rp 3.753 M &gt; TM Rp 2,41 M (REJECT)</span>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h2>Peta Arsitektur Alur Audit Terpadu (Klik Modul untuk Membedah)</h2>
+    <p class="hint">Setiap lapisan menunjukkan bagaimana output risiko dari satu bab menjadi input langsung bagi keputusan sampling &amp; bukti audit pada bab berikutnya.</p>
+    <svg viewBox="0 0 760 520" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#6366f1"/>
+        </marker>
+      </defs>
+      <!-- Arrows -->
+      <g stroke="#6366f1" stroke-width="2.2" fill="none" marker-end="url(#arr)">
+        <line x1="210" y1="88" x2="275" y2="88"/>
+        <line x1="485" y1="88" x2="545" y2="88"/>
+        <line x1="645" y1="138" x2="645" y2="195"/>
+        <line x1="545" y1="248" x2="485" y2="248"/>
+        <line x1="275" y1="248" x2="210" y2="248"/>
+        <line x1="115" y1="298" x2="115" y2="365"/>
+        <line x1="210" y1="418" x2="275" y2="418"/>
+        <line x1="485" y1="418" x2="545" y2="418"/>
+      </g>
+
+      <!-- Row 1: Ch 14 & 15 -->
+      <g class="mod active" id="m-c14" onclick="showMod('c14', this)">
+        <rect x="20" y="38" width="190" height="100" rx="12" fill="#182147" stroke="#6366f1" stroke-width="2"/>
+        <text x="115" y="66" text-anchor="middle" fill="#a5b4fc" font-size="10" font-weight="700">LAYER 1 &bull; BAB 14</text>
+        <text x="115" y="88" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Siklus Penjualan &amp; KKA</text>
+        <text x="115" y="108" text-anchor="middle" fill="#93c5fd" font-size="10">10 Sampel Des 2025</text>
+        <text x="115" y="124" text-anchor="middle" fill="#fda4af" font-size="10">4 Temuan (AJE-01 s.d. 04)</text>
+      </g>
+
+      <g class="mod" id="m-c15" onclick="showMod('c15', this)">
+        <rect x="280" y="38" width="205" height="100" rx="12" fill="#182147" stroke="#6366f1" stroke-width="2"/>
+        <text x="382" y="66" text-anchor="middle" fill="#a5b4fc" font-size="10" font-weight="700">LAYER 2 &bull; BAB 15</text>
+        <text x="382" y="88" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Attributes Sampling</text>
+        <text x="382" y="108" text-anchor="middle" fill="#93c5fd" font-size="10">N=2.400 | n=60 | ARACR 5%</text>
+        <text x="382" y="124" text-anchor="middle" fill="#fda4af" font-size="10">3/5 Atribut CUER &gt; TER</text>
+      </g>
+
+      <g class="mod" id="m-risk" onclick="showMod('risk', this)">
+        <rect x="550" y="38" width="190" height="100" rx="12" fill="#2a162c" stroke="#fb7185" stroke-width="2"/>
+        <text x="645" y="66" text-anchor="middle" fill="#fecdd3" font-size="10" font-weight="700">GATEWAY RISIKO</text>
+        <text x="645" y="88" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Revisi Control Risk</text>
+        <text x="645" y="108" text-anchor="middle" fill="#fda4af" font-size="10">CR = 100% | IR = 80%</text>
+        <text x="645" y="124" text-anchor="middle" fill="#fcd34d" font-size="10">PDR Turun ke 6,25%</text>
+      </g>
+
+      <!-- Row 2: Ch 16 -->
+      <g class="mod" id="m-c16a" onclick="showMod('c16a', this)">
+        <rect x="550" y="198" width="190" height="100" rx="12" fill="#182147" stroke="#38bdf8" stroke-width="2"/>
+        <text x="645" y="226" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">LAYER 3 &bull; BAB 16</text>
+        <text x="645" y="248" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Prosedur Analitis &amp; ECL</text>
+        <text x="645" y="268" text-anchor="middle" fill="#bae6fd" font-size="10">DSO 42,5 Hr | AR Rp 48,2 M</text>
+        <text x="645" y="284" text-anchor="middle" fill="#fcd34d" font-size="10">AJE-05 CKPN +Rp 709,42 Jt</text>
+      </g>
+
+      <g class="mod" id="m-c16b" onclick="showMod('c16b', this)">
+        <rect x="280" y="198" width="205" height="100" rx="12" fill="#182147" stroke="#38bdf8" stroke-width="2"/>
+        <text x="382" y="226" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">LAYER 4 &bull; SA 505</text>
+        <text x="382" y="248" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Konfirmasi Eksternal</text>
+        <text x="382" y="268" text-anchor="middle" fill="#bae6fd" font-size="10">35 Positif (74% Nilai AR)</text>
+        <text x="382" y="284" text-anchor="middle" fill="#34d399" font-size="10">29 Cocok, 3 Selisih, 3 Alt.</text>
+      </g>
+
+      <g class="mod" id="m-c17p" onclick="showMod('c17p', this)">
+        <rect x="20" y="198" width="190" height="100" rx="12" fill="#182147" stroke="#f59e0b" stroke-width="2"/>
+        <text x="115" y="226" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">LAYER 5 &bull; BAB 17</text>
+        <text x="115" y="248" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Desain Sampel MUS</text>
+        <text x="115" y="268" text-anchor="middle" fill="#fef3c7" font-size="10">TM Rp 2,41 M | ARIA 5%</text>
+        <text x="115" y="284" text-anchor="middle" fill="#7dd3fc" font-size="10">n = 72 | J = Rp 669.44 Jt</text>
+      </g>
+
+      <!-- Row 3: Ch 17 Eval & Final -->
+      <g class="mod" id="m-c17t" onclick="showMod('c17t', this)">
+        <rect x="20" y="368" width="190" height="100" rx="12" fill="#182147" stroke="#f59e0b" stroke-width="2"/>
+        <text x="115" y="396" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">LAYER 6 &bull; TAINTING</text>
+        <text x="115" y="418" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Proyeksi Salah Saji</text>
+        <text x="115" y="438" text-anchor="middle" fill="#fda4af" font-size="10">Tainting: 100%, 40%, 16,67%</text>
+        <text x="115" y="454" text-anchor="middle" fill="#fef3c7" font-size="10">Proyeksi: Rp 1.049 M</text>
+      </g>
+
+      <g class="mod" id="m-c17e" onclick="showMod('c17e', this)">
+        <rect x="280" y="368" width="205" height="100" rx="12" fill="#2a162c" stroke="#fb7185" stroke-width="2"/>
+        <text x="382" y="396" text-anchor="middle" fill="#fecdd3" font-size="10" font-weight="700">LAYER 7 &bull; EVALUASI UMB</text>
+        <text x="382" y="418" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">UMB vs Tolerable (TM)</text>
+        <text x="382" y="438" text-anchor="middle" fill="#fda4af" font-size="10">UMB Rp 3.753 M &gt; TM Rp 2,41 M</text>
+        <text x="382" y="454" text-anchor="middle" fill="#fecdd3" font-size="10">Keputusan: TOLAK POPULASI</text>
+      </g>
+
+      <g class="mod" id="m-final" onclick="showMod('final', this)">
+        <rect x="550" y="368" width="190" height="100" rx="12" fill="#102b28" stroke="#34d399" stroke-width="2"/>
+        <text x="645" y="396" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">OUTPUT FINAL</text>
+        <text x="645" y="418" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Koreksi &amp; Opini Audit</text>
+        <text x="645" y="438" text-anchor="middle" fill="#a7f3d0" font-size="10">AR Neto Audited: Rp 45,33 M</text>
+        <text x="645" y="454" text-anchor="middle" fill="#6ee7b7" font-size="10">WTP (Jika AJE-01 s.d. 05 Dibukukan)</text>
+      </g>
+    </svg>
+    <div class="flow-bar">
+      <button class="step-btn" onclick="stepTour()">&#9654; Tur Alur Otomatis (Step-by-Step)</button>
+    </div>
+  </div>
+
+  <div class="card" id="detail-panel"></div>
+</main>
+
+<footer>
+  Diagram Interaktif Arsitektur Audit (CMD-C17-03) &bull; PT Cakrawala Medika Distribusi &bull; Muhammad Salman Al Farisi Putra Khotib (S1 Akuntansi FEB UNDIP)
+</footer>
+
+<script>
+const mods = {
+  c14: {
+    tag: "LAYER 1 — BAB 14 (TRANSAKSI)",
+    title: "Audit Siklus Penjualan & Kertas Kerja (ToC/SToT)",
+    desc: "Pengujian atas 10 sampel transaksi Desember 2025 (Rp 1,522 M DPP) mengungkap 4 temuan material: salah harga faktur (AJE-01 Rp 39,96 jt), retur belum dicatat (AJE-02 Rp 26,64 jt), salah klasifikasi jasa kalibrasi (AJE-03 Rp 45 jt), dan cutoff pengiriman 2 Jan 2026 (AJE-04 Rp 239,76 jt).",
+    bullets: ["Total overstatement pendapatan neto sampel: Rp 276 Juta (> PM Rp 75 Juta).", "Total koreksi piutang usaha bruto: Rp 306,36 Juta.", "Menjadi pemicu investigasi statistik pada Bab 15."],
+    alert: true
+  },
+  c15: {
+    tag: "LAYER 2 — BAB 15 (ATTRIBUTES SAMPLING)",
+    title: "Pengujian Statistik Pengendalian (n = 60, ARACR 5%)",
+    desc: "Menguji 60 faktur sistematis dari populasi 2.400 faktur (Rp 385 Miliar). Atribut A1 (Otorisasi Kredit), A3 (Harga Master Price List), dan A4 (Cutoff) mencatat CUER masing-masing 7,66%, 10,12%, dan 7,66% yang semuanya melampaui TER (5%–6%).",
+    bullets: ["Hanya A2 (Surat Jalan) & A5 (Hitung PPN) yang efektif (CUER 4,87%).", "Proyeksi salah saji populasi (Ratio Estimation): Rp 10,72 Miliar.", "Pengendalian internal klien tidak dapat diandalkan."],
+    alert: true
+  },
+  risk: {
+    tag: "GATEWAY RISIKO — AUDIT RISK MODEL",
+    title: "Revisi Control Risk ke TINGGI (PDR = 6,25%)",
+    desc: "Kegagalan 3 dari 5 atribut pengendalian memaksa auditor menaikkan Control Risk (CR) ke 100%. Dengan AAR 5% dan IR 80%, Planned Detection Risk (PDR) merosot ke 6,25%.",
+    bullets: ["Bukti substantif saldo piutang tidak bisa dikurangi.", "Pengujian wajib dilakukan pada tanggal neraca 31 Desember 2025.", "Menetapkan ARIA = 5% (keyakinan 95%) untuk Monetary Unit Sampling."],
+    alert: true
+  },
+  c16a: {
+    tag: "LAYER 3 — BAB 16 (PROSEDUR ANALITIS & PSAK 109)",
+    title: "Analisis DSO & Kecukupan CKPN (ECL)",
+    desc: "AR Turnover 8,59x (DSO 42,5 hari) melampaui termin Net 30. Evaluasi Aging Schedule atas Rp 48,20 Miliar menunjukkan CKPN seharusnya Rp 2.559.420.000 dibanding tercatat klien Rp 1.850.000.000.",
+    bullets: ["Usulan AJE-05: Dr. Beban Kerugian Piutang / Cr. CKPN Rp 709.420.000.", "Piutang > 120 hari sebesar Rp 1,446 M memiliki tarif ECL 60%.", "Wajib pengungkapan fidusia piutang Rp 15 M pada CaLK."],
+    alert: true
+  },
+  c16b: {
+    tag: "LAYER 4 — SA 505 (KONFIRMASI EKSTERNAL)",
+    title: "Konfirmasi Positif & Prosedur Alternatif",
+    desc: "Auditor mengirim 35 Konfirmasi Positif mencakup 74% nilai saldo piutang rumah sakit/klinik. Seluruh 3 balasan berselisih mengonfirmasi kebenaran temuan AJE-01, AJE-02, dan AJE-04.",
+    bullets: ["29 pelanggan cocok 100% tanpa selisih.", "3 non-responden diverifikasi lunas melalui rekening koran Januari 2026 (Subsequent Cash Receipts).", "Tidak ada penggantian sampel demi menjaga integritas statistik."],
+    alert: false
+  },
+  c17p: {
+    tag: "LAYER 5 — BAB 17 (PERENCANAAN MUS)",
+    title: "Desain Monetary Unit Sampling (n = 72)",
+    desc: "Menggunakan nilai buku populasi Rp 48,20 Miliar, Tolerable Misstatement (TM) Rp 2,41 Miliar (5%), Expected Misstatement Rp 241 Juta, ARIA 5% (R0 = 3,00), dan Expansion Factor 1,60.",
+    bullets: ["Ukuran sampel MUS: n = 72 unit moneter.", "Interval Sampling J = Rp 669,444,444.", "Akun rumah sakit dengan saldo >= J otomatis terperiksa 100%."],
+    alert: false
+  },
+  c17t: {
+    tag: "LAYER 6 — BAB 17 (TAINTING & PROYEKSI)",
+    title: "Kalkulasi Persentase Tainting 3 Temuan",
+    desc: "Tiga salah saji yang ditemukan diurutkan dari persentase tainting terbesar ke terkecil sesuai kaidah konservatif Arens Bab 17.",
+    bullets: [
+      "Peringkat #1 (Cutoff — RS Bhakti Wira Tamtama): Tainting 100,00% -> Proyeksi Rp 669,444,444.",
+      "Peringkat #2 (Retur — Klinik Sehat Sentosa): Tainting 40,00% -> Proyeksi Rp 267,777,778.",
+      "Peringkat #3 (Harga — RS Permata Kasih Solo): Tainting 16,67% -> Proyeksi Rp 111,574,074."
+    ],
+    alert: true
+  },
+  c17e: {
+    tag: "LAYER 7 — BAB 17 (EVALUASI UMB)",
+    title: "Upper Misstatement Bound (UMB) Melampaui TM",
+    desc: "Basic Precision (Rp 2,008,333,333) + Projected Misstatement (Rp 1,048,796,296) + Incremental Allowance (Rp 695,552,778) menghasilkan UMB sebesar Rp 3,752,682,407.",
+    bullets: ["UMB (Rp 3,752,682,407) > TM (Rp 2.410.000.000).", "Selisih melebihi batas toleransi sebesar Rp 1,342,682,407.", "Keputusan statistik: POPULASI DITOLAK sebelum koreksi manajemen."],
+    alert: true
+  },
+  final: {
+    tag: "OUTPUT FINAL — PENYELESAIAN AUDIT",
+    title: "Koreksi Final & Rekomendasi Opini Audit",
+    desc: "Setelah manajemen menyetujui seluruh usulan AJE-01 s.d. AJE-05 serta memperluas pengujian 100% cutoff akhir tahun, saldo Piutang Usaha Neto Audited ditetapkan Rp 45.334.220.000.",
+    bullets: ["Piutang Bruto Audited: Rp 47.893.640.000 (turun Rp 306,36 Jt).", "CKPN Audited: Rp 2.559.420.000 (naik Rp 709,42 Jt).", "Rekomendasi Opini: Wajar Tanpa Pengecualian (WTP) dengan syarat pembukuan seluruh AJE & pengungkapan fidusia."],
+    alert: false
+  }
+};
+
+const order = ['c14','c15','risk','c16a','c16b','c17p','c17t','c17e','final'];
+let tourIdx = 0;
+
+function showMod(k, el) {
+  document.querySelectorAll('.mod').forEach(m => m.classList.remove('active'));
+  if (el) el.classList.add('active');
+  else document.getElementById('m-' + k).classList.add('active');
+  const d = mods[k];
+  document.getElementById('detail-panel').innerHTML = `
+    <span class="tag">${d.tag}</span>
+    <div class="title">${d.title}</div>
+    <div class="box ${d.alert ? 'alert' : ''}">${d.desc}</div>
+    <div style="font-size:0.8rem;font-weight:700;color:#7dd3fc;text-transform:uppercase;margin:12px 0 6px;">Poin Kritis &amp; Keterkaitan Lintas Bab:</div>
+    <ul>${d.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+  `;
+  tourIdx = order.indexOf(k);
+}
+
+function stepTour() {
+  tourIdx = (tourIdx + 1) % order.length;
+  showMod(order[tourIdx]);
+}
+
+showMod('c14');
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+================================================================================
+LAPORAN AUDIT DIORAMA 3D ISOMETRIK & SINTESIS PRAKTIK AUDITING (CHAPTER 14-18)
+================================================================================
+Entitas Klien    : PT Cakrawala Medika Distribusi (Distributor Alat Kesehatan B2B)
+Domisili         : Jl. Pandanaran No. 118, Kota Semarang, Jawa Tengah
+Tahun Buku Audit : Periode Berakhir 31 Desember 2025
+Mata Kuliah      : Pengauditan dan Asurans 2 (S1 Akuntansi FEB UNDIP)
+Penyusun/Auditor : Muhammad Salman Al Farisi Putra Khotib
+Indeks Dokumen   : CMD-C18-04
+Referensi Utama  : Arens et al. (18th Ed., Ch. 14-18), SA 315/330/505/530/700/705,
+                   PSAK 109 (Instrumen Keuangan), & PSAK 115 (Pendapatan Kontrak)
+
+--------------------------------------------------------------------------------
+1. RINGKASAN EKSEKUTIF PENUGASAN AUDIT (END-TO-END BAB 14-18)
+--------------------------------------------------------------------------------
+- Populasi Penjualan FY 2025 : 2.400 Faktur Kredit B2B | Nilai Buku: Rp 385.000.000.000
+- Populasi Piutang Usaha     : 120 Pelanggan (RS/Klinik) | Bruto Unaudited: Rp 48.200.000.000
+- Laba Sebelum Pajak         : Rp 1.500.000.000 | Performance Materiality (5%): Rp 75.000.000
+- Evaluasi Pengendalian (B15): Statistical Attributes Sampling (n=60, ARACR 5%, k=40, start=#17)
+  * A1 Otorisasi Kredit SO   : 1 deviasi | SER 1,67% | CUER 7,66% > TER 6,00% -> TIDAK EFEKTIF
+  * A2 Kelengkapan SJ-CMD    : 0 deviasi | SER 0,00% | CUER 4,87% <= TER 5,00% -> EFEKTIF
+  * A3 Akurasi Harga ERP     : 2 deviasi | SER 3,33% | CUER 10,12% > TER 6,00% -> TIDAK EFEKTIF
+  * A4 Cutoff Pengiriman     : 1 deviasi | SER 1,67% | CUER 7,66% > TER 5,00% -> TIDAK EFEKTIF
+  * A5 Hitung Ulang PPN 11%  : 0 deviasi | SER 0,00% | CUER 4,87% <= TER 6,00% -> EFEKTIF
+  * Kesimpulan Risiko        : Control Risk TINGGI (100%), IR 80%, AAR 5% -> PDR = 6,25%
+- Konfirmasi & CKPN (B16)    : 35 Konfirmasi Positif (74% nilai AR); 29 cocok, 3 selisih,
+                               3 non-responden lunas Jan 2026; AR Turnover 8,59x (DSO 42,5 hr);
+                               CKPN Audit Rp 2.559.420.000 vs Klien Rp 1.850.000.000 (Kurang Rp 709,42 Jt).
+- Monetary Unit Sampling(B17): TM Rp 2,41 M (5%), EM Rp 241 Jt, ARIA 5% (R0=3,00, Exp=1,60)
+                               n = 72 unit moneter, Interval J = Rp 669.444.444.
+                               Basic Precision Rp 2.008.333.333 + Proyeksi Rp 1.048.796.296
+                               + Incremental Allowance Rp 695.552.778 = UMB Rp 3.752.682.407.
+                               Karena UMB > TM (+Rp 1.342.682.407) -> POPULASI DITOLAK sebelum koreksi.
+
+--------------------------------------------------------------------------------
+2. PEMETAAN 6 ZONA DIORAMA 3D ISOMETRIK (CMD-C18-01)
+--------------------------------------------------------------------------------
+[ZONA 1] Gedung Sales Order & Otorisasi Kredit (STATUS X-RAY: RISIKO MERAH)
+         Fungsi 1-2 Arens | Dokumen: PO Pelanggan, SO-CMD | Temuan: Deviasi A1 (TX-10 tanpa paraf kredit).
+[ZONA 2] Gudang Alat Kesehatan & Dermaga Ekspedisi (STATUS X-RAY: RISIKO MERAH)
+         Fungsi 3 & 6 Arens | Dokumen: SJ-CMD, POD, RPR-CMD | Temuan: AJE-04 Cutoff 2 Jan 2026 & AJE-02 Retur.
+[ZONA 3] Pusat Billing, Faktur Pajak & Server MedERP (STATUS X-RAY: RISIKO MERAH)
+         Fungsi 4 Arens | Dokumen: INV-CMD, Master Price List | Temuan: AJE-01 Salah Harga & AJE-03 Klasifikasi.
+[ZONA 4] Divisi Akuntansi, Treasury & Estimasi ECL (STATUS X-RAY: RISIKO MERAH)
+         Fungsi 5, 7, 8 Arens | Dokumen: CR-CMD, Aged TB, ECL | Temuan: AJE-05 CKPN Kurang Saji Rp 709,42 Jt.
+[ZONA 5] Jaringan 120 Rumah Sakit & Klinik Pelanggan (STATUS: EKSTERNAL SA 505)
+         35 Konfirmasi Positif dikirim langsung oleh KAP; mengonfirmasi seluruh selisih AJE-01, AJE-02, AJE-04.
+[ZONA 6] Command Center Tim Auditor Independen KAP (STATUS: VERIFIKASI & OPINI)
+         Pusat KKA, Attributes Sampling, MUS, Management Letter, & penerbitan Opini Auditor Independen.
+
+--------------------------------------------------------------------------------
+3. REKAPITULASI FINAL JURNAL PENYESUAIAN AUDIT (AJE-01 s.d. AJE-05)
+--------------------------------------------------------------------------------
+1. AJE-01 (Accuracy)        : Dr. Penjualan Alkes 36.000.000; Dr. PPN Keluaran 3.960.000;
+                              Cr. Piutang Usaha (RS Permata Kasih Solo) 39.960.000.
+2. AJE-02 (Completeness)    : Dr. Retur Penjualan 24.000.000; Dr. PPN Keluaran 2.640.000;
+                              Cr. Piutang Usaha (Klinik Sehat Sentosa) 26.640.000;
+                              Dr. Persediaan 16.800.000; Cr. HPP 16.800.000.
+3. AJE-03 (Classification)  : Dr. Penjualan Alkes 45.000.000;
+                              Cr. Pendapatan Jasa Kalibrasi & Pemeliharaan 45.000.000.
+4. AJE-04 (Cutoff/Occur.)   : Dr. Penjualan Alkes 216.000.000; Dr. PPN Keluaran 23.760.000;
+                              Cr. Piutang Usaha (RS Bhakti Wira Tamtama) 239.760.000;
+                              Dr. Persediaan 151.200.000; Cr. HPP 151.200.000.
+5. AJE-05 (Realizable Val.) : Dr. Beban Kerugian Penurunan Nilai Piutang 709.420.000;
+                              Cr. CKPN Piutang Usaha 709.420.000.
+
+SALDO PIUTANG USAHA FINAL (PER 31 DESEMBER 2025):
+- Piutang Usaha Bruto (Unaudited) : Rp 48.200.000.000
+- Koreksi AJE-01, AJE-02, AJE-04  : Rp   (306.360.000)
+- Piutang Usaha Bruto (Audited)   : Rp 47.893.640.000
+- CKPN Piutang Usaha (Audited)    : Rp (2.559.420.000)
+- PIUTANG USAHA NETO (AUDITED)    : Rp 45.334.220.000
+
+--------------------------------------------------------------------------------
+4. KESIMPULAN OPINI & REKOMENDASI MANAGEMENT LETTER
+--------------------------------------------------------------------------------
+Apabila manajemen PT Cakrawala Medika Distribusi membukukan seluruh usulan AJE-01
+hingga AJE-05 dan mengungkapkan jaminan fidusia piutang sebesar Rp 15 Miliar pada
+Catatan atas Laporan Keuangan (CaLK), auditor merekomendasikan Opini WAJAR TANPA
+PENGECUALIAN (WTP / Unmodified Opinion) sesuai SA 700.
+================================================================================
